@@ -77,7 +77,7 @@ jobs:
         run: >-
           flate test ${{ matrix.resource }}
           --path ./kubernetes
-          --allow-missing-secrets
+          --allow-missing-kinds Secret
 
   diff:
     if: ${{ github.event_name == 'pull_request' && needs.filter.outputs.changed-files != '[]' }}
@@ -118,7 +118,7 @@ jobs:
           rc=0
           flate diff ${{ matrix.resource }} \
             --path ./kubernetes \
-            --allow-missing-secrets \
+            --allow-missing-kinds Secret \
             -o github \
             > diff.patch 2> diff.err || rc=$?
           if [[ "$rc" -eq 0 ]]; then
