@@ -19,8 +19,8 @@ spec:
         containers:
           maintainerr:
             image:
-              repository: ghcr.io/jorenn92/maintainerr
-              tag: 2.19.0
+              repository: ghcr.io/maintainerr/maintainerr
+              tag: 3.33.0
             probes:
               liveness:
                 enabled: true
