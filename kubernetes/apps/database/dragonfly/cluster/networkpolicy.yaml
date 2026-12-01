@@ -1,34 +1,45 @@
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/networkpolicy_v1.json
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 ---
 # The operator-managed "hindwing" NetworkPolicy (networkPolicyEnabled: true) only
 # allows :6379 from pods in the database namespace, cutting off cross-namespace
-# clients (nocodb, paperless) and the redis.internal LoadBalancer. NetworkPolicies
-# are additive, so this restores open ingress on :6379 while the operator policy
-# keeps admin :9999 restricted to the operator and peer pods — plus vmagent,
-# which scrapes Dragonfly metrics on the admin port (see cluster/vmpodscrape.yaml).
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
+# clients (nocodb, paperless) and the redis.internal LoadBalancer. Policies are
+# additive, so this adds :6379 for those clients only (previously :6379 was open
+# to every pod), while the operator policy keeps admin :9999 restricted to the
+# operator and peer pods, plus vmagent which scrapes metrics on the admin port
+# (see cluster/vmpodscrape.yaml).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
 metadata:
   name: hindwing-redis-ingress
 spec:
-  podSelector:
+  endpointSelector:
     matchLabels:
       app: hindwing
       app.kubernetes.io/name: dragonfly
-      app.kubernetes.io/part-of: dragonfly
-  policyTypes:
-    - Ingress
   ingress:
-    - ports:
-        - port: 6379
-          protocol: TCP
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: observability
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: vmagent
-      ports:
-        - port: 9999
-          protocol: TCP
+    # nocodb, paperless
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: self-hosted
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # LAN clients via the redis.internal LoadBalancer
+    - fromEntities:
+        - world
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: "9999"
+              protocol: TCP
+    - fromEntities:
+        - host

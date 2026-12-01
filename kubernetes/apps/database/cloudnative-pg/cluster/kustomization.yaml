@@ -10,3 +10,4 @@ resources:
   - scheduledbackup.yaml
   - vmrule.yaml
   - service.yaml
+  - ciliumnetworkpolicy.yaml

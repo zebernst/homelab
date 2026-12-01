@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+# Postgres (redspot) accepts 5432 only from namespaces that run its clients, plus
+# the LAN through the redspot-lb LoadBalancer. The CNPG status port (8000) and
+# everything else stay limited to the database namespace (operator, replicas)
+# and monitoring.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: redspot
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: redspot
+  ingress:
+    # CNPG operator, replicas, barman plugin
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: database
+    # vmagent scrapes, Gatus checks
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+    # App clients (keep in sync with users of redspot-rw.database.svc)
+    - fromEndpoints:
+        - matchExpressions:
+            - key: io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - auth
+                - downloads
+                - self-hosted
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # LAN clients via redspot-lb (192.168.20.3); source may arrive as world or
+    # node identity depending on SNAT.
+    - fromEntities:
+        - world
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # kubelet probes
+    - fromEntities:
+        - host
