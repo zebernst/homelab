@@ -29,7 +29,9 @@ jobs:
         id: changed-files
         uses: bjw-s-labs/action-changed-files@v0.7.0
         with:
-          patterns: kubernetes/**/*
+          patterns: |
+            kubernetes/**/*
+            .github/workflows/flux-check.yaml
 
   test:
     needs: [filter]
