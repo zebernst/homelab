@@ -5,7 +5,7 @@ name: Flate
 on:
   pull_request:
     branches: ["main"]
-    paths: ["kubernetes/**"]
+    paths: ["kubernetes/**", ".github/workflows/flux-check.yaml"]
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
@@ -29,7 +29,9 @@ jobs:
         id: changed-files
         uses: bjw-s-labs/action-changed-files@v0.7.0
         with:
-          patterns: kubernetes/**/*
+          patterns: |
+            kubernetes/**/*
+            .github/workflows/flux-check.yaml
 
   test:
     needs: [filter]
