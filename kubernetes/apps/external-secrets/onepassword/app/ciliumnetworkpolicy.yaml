@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+# 1Password Connect holds a session that can read every secret in the vault.
+# Only external-secrets (same namespace) and in-cluster monitoring may reach it.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: onepassword
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: onepassword
+  ingress:
+    # external-secrets controller and webhooks
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: external-secrets
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    # blackbox-exporter VMProbe and Gatus
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    # kubelet probes
+    - fromEntities:
+        - host

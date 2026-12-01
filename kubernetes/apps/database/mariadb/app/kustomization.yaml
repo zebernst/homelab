@@ -6,3 +6,4 @@ resources:
   - externalsecret.yaml
   - metrics-password.yaml
   - helmrelease.yaml
+  - ciliumnetworkpolicy.yaml
