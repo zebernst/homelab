@@ -68,17 +68,6 @@ spec:
             interval: 1m
             scrapeTimeout: 10s
     route:
-      app:
-        annotations:
-          gatus.home-operations.com/endpoint: |
-            name: "{{ .Release.Name }}"
-            group: "{{ .Release.Namespace }}"
-        hostnames:
-          - "{{ .Release.Name }}.zebernst.dev"
-        parentRefs:
-          - name: external
-            namespace: kube-system
-            sectionName: https
       canonical:
         annotations:
           gatus.home-operations.com/endpoint: |
