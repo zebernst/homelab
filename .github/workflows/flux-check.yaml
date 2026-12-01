@@ -5,7 +5,7 @@ name: Flate
 on:
   pull_request:
     branches: ["main"]
-    paths: ["kubernetes/**"]
+    paths: ["kubernetes/**", ".github/workflows/flux-check.yaml"]
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
@@ -77,7 +77,7 @@ jobs:
         run: >-
           flate test ${{ matrix.resource }}
           --path ./kubernetes
-          --allow-missing-secrets
+          --allow-missing-kinds Secret
 
   diff:
     if: ${{ github.event_name == 'pull_request' && needs.filter.outputs.changed-files != '[]' }}
@@ -118,7 +118,7 @@ jobs:
           rc=0
           flate diff ${{ matrix.resource }} \
             --path ./kubernetes \
-            --allow-missing-secrets \
+            --allow-missing-kinds Secret \
             -o github \
             > diff.patch 2> diff.err || rc=$?
           if [[ "$rc" -eq 0 ]]; then
