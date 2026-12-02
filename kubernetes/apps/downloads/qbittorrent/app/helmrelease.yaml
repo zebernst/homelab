@@ -75,7 +75,7 @@ spec:
         controller: *app
         type: LoadBalancer
         annotations:
-          lbipam.cilium.io/ips: 192.168.20.14, ::ffff:c0a8:140e
+          lbipam.cilium.io/ips: 192.168.20.14
         ports:
           bittorrent-tcp:
             port: *bittorrentPort
