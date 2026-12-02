@@ -68,7 +68,7 @@ spec:
         controller: *app
         type: LoadBalancer
         annotations:
-          lbipam.cilium.io/ips: 192.168.20.16, ::ffff:c0a8:1410
+          lbipam.cilium.io/ips: 192.168.20.16
         ports:
           http:
             port: *port
