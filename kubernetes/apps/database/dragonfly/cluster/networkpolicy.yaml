@@ -43,3 +43,10 @@ spec:
               protocol: TCP
     - fromEntities:
         - host
+    # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
+    # CoreDNS pod on another node and treats them as new ingress, which this
+    # policy would drop.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
