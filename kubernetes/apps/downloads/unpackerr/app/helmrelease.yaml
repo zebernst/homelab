@@ -20,7 +20,7 @@ spec:
           unpackerr:
             image:
               repository: ghcr.io/unpackerr/unpackerr
-              tag: 0.15.2@sha256:89e13608521ece21dd300c39229fd595a55fbf4b8152771af5670a7455b5c747
+              tag: v1.1.0@sha256:36c5d4a0ecb691ad2ac61f2c40741c7b906fa0a26f83786ef79819c076d5472c
             env:
               TZ: America/Chicago
               UN_WEBSERVER_METRICS: true
