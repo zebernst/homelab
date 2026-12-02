@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.envoyproxy.io/envoyproxy_v1alpha1.json
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: external
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        name: envoy-external
+        replicas: 2
+        pod:
+          priorityClassName: external-facing
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: ScheduleAnyway
+              labelSelector:
+                matchLabels:
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      envoyPDB:
+        minAvailable: 1
+      envoyService:
+        name: envoy-external
+        type: LoadBalancer
+        externalTrafficPolicy: Cluster
+        annotations:
+          # Temporary LAN address while both Gateways run; takes over
+          # 192.168.20.20 at cutover.
+          lbipam.cilium.io/ips: 192.168.20.22

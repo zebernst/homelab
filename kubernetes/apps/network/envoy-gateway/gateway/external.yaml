@@ -1,0 +1,34 @@
+---
+# Parallel to the Cilium `external` Gateway during the migration. No routes,
+# DNS or cloudflared traffic point here yet.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-external
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: external
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.zebernst.dev"
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.zebernst.dev"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: zebernst-dev-tls
+            namespace: cert-manager
