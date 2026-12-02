@@ -20,8 +20,8 @@ spec:
         containers:
           tinyauth:
             image:
-              repository: ghcr.io/steveiliop56/tinyauth
-              tag: v5.0.7@sha256:0793c71c49906e079d90c7e693cded9df569217a92d717dc9b171f2116fcd1c6
+              repository: ghcr.io/tinyauthapp/tinyauth
+              tag: v5.2.0@sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5
             env:
               TINYAUTH_APPS_ID_IP_BYPASS: "0.0.0.0/0"
               TINYAUTH_APPS_AUTH_PATH_ALLOW: "^/api/auth"
