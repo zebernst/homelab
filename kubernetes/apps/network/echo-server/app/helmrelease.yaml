@@ -19,7 +19,7 @@ spec:
           echo-server:
             image:
               repository: ghcr.io/mendhak/http-https-echo
-              tag: 41@sha256:2046be25f4a2c0bdda662ebfb7c2b7b60fc95c31d97987be143645a8a2194a40
+              tag: 43@sha256:c4a81744e620ad3cfbffa97374c9c0e545bb3d132b07ebc7745cce6ddee745a1
             env:
               HTTP_PORT: &port 8080
               LOG_WITHOUT_NEWLINE: true
