@@ -103,7 +103,7 @@ spec:
           bluemap:
             image:
               repository: ghcr.io/bluemap-minecraft/bluemap
-              tag: v5.29
+              tag: v5.30
             args: ["-r", "-u", "-w"]
             env:
               JAVA_TOOL_OPTIONS: "-Xmx1G"
