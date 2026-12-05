@@ -120,7 +120,7 @@ spec:
           redis:
             image:
               repository: docker.io/redis
-              tag: 8.8.4-alpine@sha256:1273af45b299d2b8b60d0e400d90aa6c2c5b1794f01d6a7ca60ff3ba6e65efb5
+              tag: 8.12.1-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
             command: ["redis-server", "--save", "", "--loglevel", "warning"]
             resources:
               requests:
