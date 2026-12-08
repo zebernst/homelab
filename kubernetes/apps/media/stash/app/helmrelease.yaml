@@ -72,7 +72,8 @@ spec:
           face-helper:
             image:
               repository: ghcr.io/zebernst/stash-face-helper
-              tag: latest
+              # renovate-commit: depName=https://github.com/OpenSourceLuffy/stash-plugins
+              tag: f98b8c7a5a6fb66b1a0c01d6c551e3ceaa2e92ec
             env:
               FACE_HELPER_HOST: 127.0.0.1
             probes:
