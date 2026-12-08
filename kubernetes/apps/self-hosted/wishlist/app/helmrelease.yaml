@@ -20,7 +20,7 @@ spec:
           wishlist:
             image:
               repository: ghcr.io/cmintey/wishlist
-              tag: v0.69.0@sha256:a3c0482c5d55155a3aa96c4cbb63d2aa379f02ae3bbeb76909ffed2b15980f36
+              tag: v0.70.0@sha256:408453763d6a4aa5b7343d916490dfafa495d9eca638cfd1e3164dd6fff72f35
             env:
               ORIGIN: https://wishlist.zebernst.dev
               XDG_CONFIG_HOME: /tmp
