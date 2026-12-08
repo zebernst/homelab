@@ -5,9 +5,8 @@
 FROM python:3.13-slim
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
-# VERSION is the pinned plugin commit; the Build Containers workflow also publishes it as an image tag
-# renovate: datasource=git-refs depName=https://github.com/OpenSourceLuffy/stash-plugins
-ARG VERSION=f98b8c7a5a6fb66b1a0c01d6c551e3ceaa2e92ec
+# the pinned plugin commit, set in docker-bake.hcl
+ARG VERSION
 ARG CLIP_URL=https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main
 
 ENV PYTHONUNBUFFERED=1 \

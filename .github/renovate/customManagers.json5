@@ -15,13 +15,13 @@
     {
       customType: "regex",
       description: "Process git-refs dependencies pinned to a commit (the annotated preset reads the commit as a version and finds no updates)",
-      managerFilePatterns: ["/(^|/)Dockerfile$/", "/\\.ya?ml$/"],
+      managerFilePatterns: ["/\\.hcl$/", "/\\.ya?ml$/"],
       matchStrings: [
-        // # renovate: datasource=git-refs depName=https://github.com/foo/bar [branch=main]
-        // ARG VERSION=<40-character commit sha>
+        // // renovate: datasource=git-refs depName=https://github.com/foo/bar [branch=main]
+        // default = "<40-character commit sha>"
         // # renovate: datasource=git-refs depName=https://github.com/foo/bar
         // tag: <40-character commit sha>
-        "# renovate: datasource=git-refs depName=(?<depName>\\S+)(?: branch=(?<currentValue>\\S+))?\\n.+(?::\\s|=)[\"']?(?<currentDigest>[a-f0-9]{40})[\"']?",
+        "(?:#|//) renovate: datasource=git-refs depName=(?<depName>\\S+)(?: branch=(?<currentValue>\\S+))?\\n.+(?::\\s|=\\s*)[\"']?(?<currentDigest>[a-f0-9]{40})[\"']?",
       ],
       datasourceTemplate: "git-refs",
       currentValueTemplate: "{{#if currentValue}}{{{currentValue}}}{{else}}main{{/if}}",
