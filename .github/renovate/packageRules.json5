@@ -22,7 +22,7 @@
       separateMinorPatch: true,
     },
     {
-      description: ["stash-face-helper is tagged with the plugin commit it packages, which the renovate-commit manager updates"],
+      description: ["stash-face-helper is tagged with the plugin commit it packages, which the git-refs custom manager updates"],
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/zebernst/stash-face-helper"],
       enabled: false,
