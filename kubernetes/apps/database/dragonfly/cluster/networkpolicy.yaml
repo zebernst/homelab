@@ -41,6 +41,13 @@ spec:
         - ports:
             - port: "9999"
               protocol: TCP
+    # kube-apiserver pod proxy from control-plane nodes other than the pod's own
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
     - fromEntities:
         - host
     # CoreDNS replies. Cilium misses conntrack on some DNS replies from a

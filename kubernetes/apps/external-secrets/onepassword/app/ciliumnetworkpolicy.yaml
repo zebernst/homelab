@@ -27,6 +27,13 @@ spec:
         - ports:
             - port: "80"
               protocol: TCP
+    # kube-apiserver pod proxy from control-plane nodes other than the pod's own
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
     # kubelet probes
     - fromEntities:
         - host
