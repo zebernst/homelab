@@ -4,14 +4,14 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app actions-runner-controller
-  namespace: &ns actions-runner-system
+  namespace: &ns ci
 spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
   interval: 30m
   retryInterval: 1m
-  path: kubernetes/apps/actions-runner-system/actions-runner-controller/app
+  path: kubernetes/apps/ci/actions-runner-controller/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -26,7 +26,7 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app actions-runner-controller-runners
-  namespace: &ns actions-runner-system
+  namespace: &ns ci
 spec:
   commonMetadata:
     labels:
@@ -40,7 +40,7 @@ spec:
       namespace: rook-ceph
   interval: 30m
   retryInterval: 1m
-  path: kubernetes/apps/actions-runner-system/actions-runner-controller/runners
+  path: kubernetes/apps/ci/actions-runner-controller/runners
   prune: true
   sourceRef:
     kind: GitRepository
