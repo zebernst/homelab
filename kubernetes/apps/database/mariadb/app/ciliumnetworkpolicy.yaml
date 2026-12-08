@@ -23,7 +23,6 @@ spec:
         - ports:
             - port: "3306"
               protocol: TCP
-    # kube-apiserver pod proxy from control-plane nodes other than the pod's own
     - fromEntities:
         - kube-apiserver
       toPorts:
