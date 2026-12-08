@@ -83,8 +83,9 @@ jobs:
 
       - name: Read image version
         id: version
+        working-directory: containers/${{ matrix.container }}
         run: |
-          version=$(sed -n 's/^ARG VERSION=//p' "containers/${{ matrix.container }}/Dockerfile" | head -n1)
+          version=$(docker buildx bake --print image | jq -r '.target.image.args.VERSION // ""')
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Extract metadata
@@ -98,11 +99,14 @@ jobs:
             type=raw,value=${{ steps.version.outputs.version }},enable=${{ steps.version.outputs.version != '' }}
 
       - name: Build and push
-        uses: docker/build-push-action@v7
+        uses: docker/bake-action@v7
         with:
-          context: containers/${{ matrix.container }}
+          source: containers/${{ matrix.container }}
+          files: |
+            ./docker-bake.hcl
+            cwd://${{ steps.meta.outputs.bake-file }}
+          targets: image
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.container }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.container }}
+          set: |
+            *.cache-from=type=gha,scope=${{ matrix.container }}
+            *.cache-to=type=gha,mode=max,scope=${{ matrix.container }}
