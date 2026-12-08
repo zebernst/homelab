@@ -1,9 +1,9 @@
-target "docker-metadata-action" {}
+target "_ci" {}
 
 group "default" {
   targets = ["image"]
 }
 
 target "image" {
-  inherits = ["docker-metadata-action"]
+  inherits = ["_ci"]
 }

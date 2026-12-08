@@ -1,4 +1,4 @@
-target "docker-metadata-action" {}
+target "_ci" {}
 
 variable "APP" {
   default = "stash-face-helper"
@@ -19,7 +19,7 @@ group "default" {
 }
 
 target "image" {
-  inherits = ["docker-metadata-action"]
+  inherits = ["_ci"]
   args = {
     VERSION      = "${VERSION}"
     CLIP_VERSION = "${CLIP_VERSION}"
