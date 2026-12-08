@@ -43,9 +43,6 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
-    # kube-apiserver pod proxy from any control-plane node (kubectl cnpg status).
-    # The local apiserver arrives as host; ones on other nodes arrive as
-    # kube-apiserver and are otherwise dropped.
     - fromEntities:
         - kube-apiserver
       toPorts:
