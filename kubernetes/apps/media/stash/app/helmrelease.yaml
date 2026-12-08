@@ -33,7 +33,6 @@ spec:
               STASH_METADATA: /metadata/
               STASH_CACHE: /cache/
               STASH_PORT: &port 9999
-              STASH_EXTERNAL_HOST: https://stash.jptr.zebernst.dev
 
             probes:
               liveness: &probe
