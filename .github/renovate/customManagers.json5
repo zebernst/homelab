@@ -12,5 +12,19 @@
       ],
       datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
     },
+    {
+      customType: "regex",
+      description: "Process dependencies pinned to a git commit (upstream publishes no tags or releases)",
+      managerFilePatterns: ["/(^|/)Dockerfile$/", "/\\.ya?ml$/"],
+      matchStrings: [
+        // # renovate-commit: depName=https://github.com/foo/bar [branch=main]
+        // ARG VERSION=<40-character commit sha>
+        // # renovate-commit: depName=https://github.com/foo/bar
+        // tag: <40-character commit sha>
+        "# renovate-commit: depName=(?<depName>\\S+)(?: branch=(?<currentValue>\\S+))?\\n.+(?::\\s|=)[\"']?(?<currentDigest>[a-f0-9]{40})[\"']?",
+      ],
+      datasourceTemplate: "git-refs",
+      currentValueTemplate: "{{#if currentValue}}{{{currentValue}}}{{else}}main{{/if}}",
+    },
   ],
 }
