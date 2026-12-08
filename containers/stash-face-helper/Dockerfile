@@ -5,8 +5,9 @@
 FROM python:3.13-slim
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
+# VERSION is the pinned plugin commit; the Build Containers workflow also publishes it as an image tag
 # renovate: datasource=git-refs depName=https://github.com/OpenSourceLuffy/stash-plugins
-ARG PLUGIN_REF=f98b8c7a5a6fb66b1a0c01d6c551e3ceaa2e92ec
+ARG VERSION=f98b8c7a5a6fb66b1a0c01d6c551e3ceaa2e92ec
 ARG CLIP_URL=https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main
 
 ENV PYTHONUNBUFFERED=1 \
@@ -35,8 +36,8 @@ EOF
 WORKDIR /app
 RUN <<EOF
 set -eux
-curl -sSLf "https://codeload.github.com/OpenSourceLuffy/stash-plugins/tar.gz/${PLUGIN_REF}" \
-  | tar -xz --strip-components=4 "stash-plugins-${PLUGIN_REF}/plugins/BetterTaggingAI/face-helper"
+curl -sSLf "https://codeload.github.com/OpenSourceLuffy/stash-plugins/tar.gz/${VERSION}" \
+  | tar -xz --strip-components=4 "stash-plugins-${VERSION}/plugins/BetterTaggingAI/face-helper"
 curl -sSLf -o models/clip_vit_b32_vision.onnx "${CLIP_URL}/onnx/vision_model.onnx"
 curl -sSLf -o models/clip_vit_b32_text_quantized.onnx "${CLIP_URL}/onnx/text_model_quantized.onnx"
 curl -sSLf -o models/clip_tokenizer.json "${CLIP_URL}/tokenizer.json"
