@@ -125,6 +125,18 @@
       },
     },
     {
+      description: "Stash Face Helper Group",
+      groupName: "stash-face-helper",
+      matchPackageNames: [
+        "https://github.com/OpenSourceLuffy/stash-plugins",
+        "https://huggingface.co/Xenova/clip-vit-base-patch32",
+        "ghcr.io/zebernst/stash-face-helper",
+      ],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
       description: ["Minecraft Group"],
       groupName: "Minecraft",
       matchPackageNames: [

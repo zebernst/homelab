@@ -7,7 +7,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
 # the pinned plugin commit, set in docker-bake.hcl
 ARG VERSION
-ARG CLIP_URL=https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main
+# the pinned commit of the CLIP model repository, set in docker-bake.hcl
+ARG CLIP_VERSION
 
 ENV PYTHONUNBUFFERED=1 \
     UV_COMPILE_BYTECODE=1 \
@@ -37,9 +38,9 @@ RUN <<EOF
 set -eux
 curl -sSLf "https://codeload.github.com/OpenSourceLuffy/stash-plugins/tar.gz/${VERSION}" \
   | tar -xz --strip-components=4 "stash-plugins-${VERSION}/plugins/BetterTaggingAI/face-helper"
-curl -sSLf -o models/clip_vit_b32_vision.onnx "${CLIP_URL}/onnx/vision_model.onnx"
-curl -sSLf -o models/clip_vit_b32_text_quantized.onnx "${CLIP_URL}/onnx/text_model_quantized.onnx"
-curl -sSLf -o models/clip_tokenizer.json "${CLIP_URL}/tokenizer.json"
+curl -sSLf -o models/clip_vit_b32_vision.onnx "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/${CLIP_VERSION}/onnx/vision_model.onnx"
+curl -sSLf -o models/clip_vit_b32_text_quantized.onnx "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/${CLIP_VERSION}/onnx/text_model_quantized.onnx"
+curl -sSLf -o models/clip_tokenizer.json "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/${CLIP_VERSION}/tokenizer.json"
 (cd models && sha256sum -c SHA256SUMS)
 EOF
 
