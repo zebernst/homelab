@@ -69,9 +69,39 @@ spec:
                 cpu: 10m
               limits:
                 memory: 512Mi
+          face-helper:
+            image:
+              repository: ghcr.io/zebernst/stash-face-helper
+              tag: latest
+            env:
+              FACE_HELPER_HOST: 127.0.0.1
+            probes:
+              liveness: &helper-probe
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - python
+                      - -c
+                      - import urllib.request; urllib.request.urlopen("http://127.0.0.1:11535/health", timeout=5)
+              readiness: *helper-probe
+              startup: *helper-probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 4Gi
 
     defaultPodOptions:
       priorityClassName: background
+      imagePullSecrets:
+        - name: ghcr-pull-secret
       hostAliases:
         - ip: 190.115.31.237
           hostnames:
