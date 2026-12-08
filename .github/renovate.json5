@@ -30,7 +30,9 @@
     'github>zebernst/homelab//.github/renovate/labels.json5',
     'github>zebernst/homelab//.github/renovate/packageRules.json5',
   ],
-  dependencyDashboardTitle: 'Renovate Dashboard 🤖',
+  dependencyDashboard: {
+    title: 'Renovate Dashboard 🤖',
+  },
   suppressNotifications: [
     'prEditedNotification',
     'prIgnoreNotification',
