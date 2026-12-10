@@ -36,6 +36,8 @@ spec:
                     name: booklore-secret
                     key: DATABASE_PASSWORD
               SWAGGER_ENABLED: "false"
+              # Pocket ID resolves to a private IP in-cluster; Grimmory's SSRF filter blocks it otherwise
+              OIDC_ALLOW_UNSAFE_HOSTS: "true"
 
             probes:
               liveness: &probe
