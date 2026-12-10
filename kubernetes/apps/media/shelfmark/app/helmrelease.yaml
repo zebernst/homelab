@@ -27,7 +27,12 @@ spec:
               PGID: "65568"
               FLASK_PORT: &port 8084
               LIBRARY_URL: "https://booklore.zebernst.dev"
-              INGEST_DIR: "/media/downloads/shelfmark/{User}"
+              # Folder output into Grimmory's bookdrop (scanned recursively) for review before import.
+              # Torrents are hard linked; booklore's relink CronJob dedupes the copy the import makes.
+              BOOKS_OUTPUT_MODE: folder
+              INGEST_DIR: "/media/books/inbox/{User}"
+              HARDLINK_TORRENTS: "true"
+              HARDLINK_TORRENTS_AUDIOBOOK: "true"
 
             probes:
               liveness: &probe
