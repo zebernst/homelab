@@ -12,7 +12,6 @@ resources:
   - maintainerr/ks.yaml
   - seerr/ks.yaml
   - plex/ks.yaml
-  - relink/ks.yaml
   - shelfmark/ks.yaml
   - stash/ks.yaml
   - steam/ks.yaml
