@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app relink
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+
+  values:
+    controllers:
+      relink:
+        type: cronjob
+        cronjob:
+          schedule: "30 4 * * *"
+          timeZone: America/Chicago
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+        containers:
+          relink:
+            image:
+              repository: ghcr.io/zebernst/relink
+              tag: 1.0.0
+            env:
+              TZ: America/Chicago
+              # Grimmory's bookdrop import copies files; link library copies back to the seeding data
+              SOURCE_DIRS: /media/downloads/qbittorrent/seeding
+              TARGET_DIRS: /media/books
+              EXCLUDE_DIRS: /media/books/inbox
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+
+    defaultPodOptions:
+      priorityClassName: background
+      securityContext:
+        runAsNonRoot: true
+        # qBittorrent's user owns the seeding files, which hard links need
+        runAsUser: 568
+        runAsGroup: 568
+        supplementalGroups: [65568]
+
+    persistence:
+      media:
+        type: nfs
+        server: nas.internal
+        path: /volume1/media
+        # One mount for both trees, so hard links stay on one filesystem
+        globalMounts:
+          - path: /media
