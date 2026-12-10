@@ -50,6 +50,43 @@ spec:
                   failureThreshold: 3
               readiness: *probe
 
+      relink:
+        type: cronjob
+        cronjob:
+          schedule: "30 4 * * *"
+          timeZone: America/Chicago
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+        pod:
+          priorityClassName: background
+          securityContext:
+            runAsNonRoot: true
+            # qBittorrent's user owns the seeding files, which hard links need
+            runAsUser: 568
+            runAsGroup: 568
+            supplementalGroups: [65568]
+        containers:
+          relink:
+            image:
+              repository: ghcr.io/zebernst/relink
+              tag: 1.0.0
+            env:
+              TZ: America/Chicago
+              # Bookdrop import copies files; link library copies back to the seeding data
+              SOURCE_DIRS: /media/downloads/qbittorrent/seeding
+              TARGET_DIRS: /media/books
+              EXCLUDE_DIRS: /media/books/inbox
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+
     defaultPodOptions:
       priorityClassName: media-core
       securityContext:
@@ -85,8 +122,14 @@ spec:
         type: nfs
         server: nas.internal
         path: /volume1/media
-        globalMounts:
-          - path: /books
-            subPath: books
-          - path: /bookdrop
-            subPath: books/inbox
+        advancedMounts:
+          booklore:
+            booklore:
+              - path: /books
+                subPath: books
+              - path: /bookdrop
+                subPath: books/inbox
+          relink:
+            relink:
+              # One mount for both trees, so hard links stay on one filesystem
+              - path: /media
