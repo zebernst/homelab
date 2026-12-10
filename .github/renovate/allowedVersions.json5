@@ -6,5 +6,11 @@
       matchPackageNames: ["/postgresql/"],
       allowedVersions: "<=17",
     },
+    {
+      // flate v0.8.2 intermittently reports inline OCIRepositories as "not found"
+      // in `flate test kustomization`. Hold at v0.8.0 until a fixed release ships.
+      matchDepNames: ["home-operations/flate"],
+      allowedVersions: "!/^v?0\\.8\\.[12]$/",
+    },
   ],
 }
