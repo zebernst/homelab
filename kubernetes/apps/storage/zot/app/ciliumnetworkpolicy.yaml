@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 ---
 # Zot is in-cluster only. CI runners push, Fission pulls, Gatus probes.
+# Auth is Kubernetes service account tokens (see helmrelease accessControl).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:

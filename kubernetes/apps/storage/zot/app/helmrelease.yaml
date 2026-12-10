@@ -48,15 +48,41 @@ spec:
             "address": "0.0.0.0",
             "port": "5000",
             "auth": {
-              "htpasswd": { "path": "/secret/htpasswd" },
-              "failDelay": 5
+              "failDelay": 5,
+              "bearer": {
+                "realm": "http://zot.storage.svc.cluster.local:5000/zot/auth/token",
+                "service": "zot.storage.svc.cluster.local",
+                "oidc": [
+                  {
+                    "issuer": "https://k8s.internal:6443",
+                    "audiences": ["zot"],
+                    "certificateAuthorityFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+                    "claimMapping": {
+                      "validations": [
+                        {
+                          "expression": "claims.sub.startsWith('system:serviceaccount:')",
+                          "message": "only Kubernetes service accounts may authenticate"
+                        }
+                      ],
+                      "username": "claims.sub",
+                      "groups": "['namespace:' + claims['kubernetes.io']['namespace']]"
+                    }
+                  }
+                ]
+              }
             },
             "accessControl": {
               "repositories": {
                 "**": {
                   "policies": [
-                    { "users": ["ci"], "actions": ["read", "create", "update", "delete"] },
-                    { "users": ["fission"], "actions": ["read"] }
+                    {
+                      "users": ["system:serviceaccount:ci:homelab-runner-gha-rs-kube-mode"],
+                      "actions": ["read", "create", "update", "delete"]
+                    },
+                    {
+                      "groups": ["namespace:fission"],
+                      "actions": ["read"]
+                    }
                   ],
                   "defaultPolicy": []
                 }
@@ -65,11 +91,7 @@ spec:
           },
           "log": { "level": "info" }
         }
-    # Mount the 1Password-backed htpasswd instead of the chart's example Secret.
     mountSecret: false
-    externalSecrets:
-      - secretName: zot-secret
-        mountPath: /secret
     extraVolumes:
       - name: tmp
         emptyDir: {}
