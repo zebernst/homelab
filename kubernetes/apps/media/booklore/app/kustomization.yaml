@@ -6,3 +6,9 @@ resources:
   - externalsecret.yaml
   - helmrelease.yaml
   - vmprobe.yaml
+configMapGenerator:
+  - name: booklore-relink
+    files:
+      - relink.py=resources/relink.py
+generatorOptions:
+  disableNameSuffixHash: true
