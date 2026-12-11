@@ -23,7 +23,7 @@ spec:
           dragonfly-operator:
             image:
               repository: ghcr.io/dragonflydb/operator
-              tag: v1.6.1@sha256:b11411142935f92ed0ec30a5ddeb31680e09ab66beecb827cb0224f1c4238638
+              tag: v1.9.0@sha256:f8e9af77aaa4d82714eea7cf919c1ae2250eef7502b4cfd9f8a975854d2a00e5
             env:
               POD_NAMESPACE:
                 valueFrom:
