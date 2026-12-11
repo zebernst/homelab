@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   // renovate: datasource=git-refs depName=https://github.com/OpenSourceLuffy/stash-plugins
-  default = "f98b8c7a5a6fb66b1a0c01d6c551e3ceaa2e92ec"
+  default = "f4877febec878fb1eaba539aed3de859ff6ef9d5"
 }
 
 variable "CLIP_VERSION" {
