@@ -73,7 +73,7 @@ spec:
             image:
               repository: ghcr.io/zebernst/stash-face-helper
               # renovate: datasource=git-refs depName=https://github.com/OpenSourceLuffy/stash-plugins
-              tag: f98b8c7a5a6fb66b1a0c01d6c551e3ceaa2e92ec@sha256:bbd5cb3c1ab3a922ee3b2224c7a467b24ac12b8a1b891841babe578bf136ee15
+              tag: f4877febec878fb1eaba539aed3de859ff6ef9d5@sha256:bbd5cb3c1ab3a922ee3b2224c7a467b24ac12b8a1b891841babe578bf136ee15
             env:
               FACE_HELPER_HOST: 127.0.0.1
             probes:
