@@ -32,7 +32,7 @@ shelfmark/download/postprocess/custom_script.py). This script only reads `paths`
     "details": {...}                   # only for booklore/email output
   },
   "paths": {
-    "destination": str | null,         # e.g. /media/downloads/shelfmark/zach
+    "destination": str | null,         # e.g. /media/downloads/shelfmark/zebernst
     "target": str,                     # the one file, or the common parent of several
     "final_paths": [str, ...]          # every file written for this task
   },

@@ -74,7 +74,8 @@ spec:
             env:
               TZ: America/Chicago
               # Bookdrop import copies files; link library copies back to the seeding data
-              SOURCE_DIRS: /media/downloads/qbittorrent/seeding
+              # qBittorrent splits seeding data by category; only books and audiobooks matter here
+              SOURCE_DIRS: /media/downloads/qbittorrent/seeding/books:/media/downloads/qbittorrent/seeding/audiobooks
               TARGET_DIRS: /media/books
               EXCLUDE_DIRS: /media/books/inbox
             securityContext:
