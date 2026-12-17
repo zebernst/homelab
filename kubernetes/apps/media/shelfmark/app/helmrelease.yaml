@@ -36,7 +36,7 @@ spec:
               # booklore's relink CronJob dedupes the copy Grimmory makes on import.
               CUSTOM_SCRIPT: /scripts/to-bookdrop.py
               CUSTOM_SCRIPT_JSON_PAYLOAD: "true"
-              BOOKDROP_USERS: zach
+              BOOKDROP_USERS: zebernst
               BOOKDROP_DIR: /media/books/inbox
 
             probes:
