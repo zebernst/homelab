@@ -8,6 +8,39 @@ keeps hard links to torrent data intact.
 
 Needs CUSTOM_SCRIPT_JSON_PAYLOAD=true; the payload has no username, so the user is the
 last part of paths.destination.
+
+Payload on stdin (version 1, from _build_custom_script_payload in Shelfmark v1.7.2,
+shelfmark/download/postprocess/custom_script.py). This script only reads `paths`.
+
+{
+  "version": 1,
+  "phase": "post_transfer",            # folder output; post_upload (Grimmory), post_email
+  "task": {
+    "task_id": str,
+    "source": str,                     # handler name, e.g. "direct_download", "prowlarr"
+    "search_mode": str | null,         # "direct" or "universal"
+    "title": str, "author": str | null, "year": str | null,
+    "format": str | null,              # e.g. "epub", "m4b"
+    "content_type": str | null,        # e.g. "book (fiction)", "audiobook"
+    "series_name": str | null, "series_position": float | null,
+    "subtitle": str | null, "language": str | null,
+    "original_download_path": str | null   # torrent data path in qBittorrent
+  },
+  "output": {
+    "mode": "folder",                  # or "booklore" (Grimmory API), "email"
+    "organization_mode": str,          # "none", "rename" or "organize"
+    "details": {...}                   # only for booklore/email output
+  },
+  "paths": {
+    "destination": str | null,         # e.g. /media/downloads/shelfmark/zach
+    "target": str,                     # the one file, or the common parent of several
+    "final_paths": [str, ...]          # every file written for this task
+  },
+  "transfer": {                        # only for outputs with a local transfer (folder)
+    "op_counts": {"copy": int, "move": int, "hardlink": int},
+    "use_hardlink": bool, "is_torrent": bool, "preserve_source": bool
+  }
+}
 """
 
 import json
