@@ -27,12 +27,17 @@ spec:
               PGID: "65568"
               FLASK_PORT: &port 8084
               LIBRARY_URL: "https://booklore.zebernst.dev"
-              # Folder output into Grimmory's bookdrop (scanned recursively) for review before import.
-              # Torrents are hard linked; booklore's relink CronJob dedupes the copy the import makes.
+              # Everyone's downloads land in their own folder, outside Grimmory.
               BOOKS_OUTPUT_MODE: folder
-              INGEST_DIR: "/media/books/inbox/{User}"
+              INGEST_DIR: "/media/downloads/shelfmark/{User}"
               HARDLINK_TORRENTS: "true"
               HARDLINK_TORRENTS_AUDIOBOOK: "true"
+              # Only these users' downloads move on into Grimmory's bookdrop for review.
+              # booklore's relink CronJob dedupes the copy Grimmory makes on import.
+              CUSTOM_SCRIPT: /scripts/to-bookdrop.py
+              CUSTOM_SCRIPT_JSON_PAYLOAD: "true"
+              BOOKDROP_USERS: zach
+              BOOKDROP_DIR: /media/books/inbox
 
             probes:
               liveness: &probe
@@ -108,6 +113,14 @@ spec:
         path: /volume1/media
         globalMounts:
           - path: /media
+
+      scripts:
+        type: configMap
+        name: shelfmark-scripts
+        defaultMode: 0755
+        globalMounts:
+          - path: /scripts
+            readOnly: true
 
       tmp:
         type: emptyDir
