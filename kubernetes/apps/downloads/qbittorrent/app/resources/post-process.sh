@@ -7,6 +7,8 @@ set -euo pipefail
 PUSHOVER_ENABLED="${PUSHOVER_ENABLED:-false}"
 PUSHOVER_USER_KEY="${PUSHOVER_USER_KEY:-required}"
 PUSHOVER_TOKEN="${PUSHOVER_TOKEN:-required}"
+XXX_CATEGORY="${XXX_CATEGORY:-xxx}"
+XXX_INBOX="${XXX_INBOX:-/media/xxx/import}"
 
 # Function to set release variables from SABnzbd
 set_sab_vars() {
@@ -63,6 +65,20 @@ send_pushover_notification() {
         "$(printf '%s' "${json_data}" | jq --compact-output)" >&2
 }
 
+# Hard link a finished xxx torrent into the inbox for manual sorting, so the
+# torrent keeps seeding from its own copy. Needs one mount covering both trees.
+link_to_xxx_inbox() {
+    local target
+    target="${XXX_INBOX}/$(basename "${RELEASE_DIR}")"
+    if [[ -e "${target}" ]]; then
+        printf "skipping hard link, %s already exists\n" "${target}" >&2
+        return 0
+    fi
+    mkdir -p "${XXX_INBOX}" || return 1
+    cp -al "${RELEASE_DIR}" "${target}" || return 1
+    printf "hard linked %s into %s\n" "${RELEASE_DIR}" "${target}" >&2
+}
+
 main() {
     # Determine the source and set release variables accordingly
     if env | grep -q "^SAB_"; then
@@ -80,6 +96,11 @@ main() {
 
     # Update permissions on the release directory
     # chmod -R 750 "${RELEASE_DIR}"
+
+    # Hard link xxx downloads into the inbox
+    if [[ "${RELEASE_TYPE}" == "Torrent" && ( "${RELEASE_CAT}" == "${XXX_CATEGORY}" || "${RELEASE_CAT}" == "${XXX_CATEGORY}/"* ) ]]; then
+        link_to_xxx_inbox || printf "hard link into %s failed\n" "${XXX_INBOX}" >&2
+    fi
 
     # Send pushover notification
     if [[ "${PUSHOVER_ENABLED}" == "true" ]]; then
