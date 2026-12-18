@@ -91,14 +91,10 @@ spec:
           qbittorrent:
             qbittorrent:
               - path: /scripts
-      downloads:
+      # Whole share on one mount: hard links fail across separate subPath mounts.
+      media:
         type: nfs
         server: nas.internal
         path: /volume1/media
-        advancedMounts:
-          qbittorrent:
-            qbittorrent:
-              - path: /media/downloads/qbittorrent
-                subPath: downloads/qbittorrent
-              - path: /media/books/inbox
-                subPath: books/inbox
+        globalMounts:
+          - path: /media
