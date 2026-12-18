@@ -65,6 +65,13 @@ spec:
           - name: tailscale
             namespace: kube-system
             sectionName: https-canon
+        rules:
+          # Envoy's default 15s route timeout covers the whole response and cuts off large downloads
+          - timeouts:
+              request: "0s"
+            backendRefs:
+              - identifier: app
+                port: *port
       public:
         annotations:
           gatus.home-operations.com/endpoint: |
@@ -76,6 +83,13 @@ spec:
           - name: external
             namespace: kube-system
             sectionName: https
+        rules:
+          # Envoy's default 15s route timeout covers the whole response and cuts off large downloads
+          - timeouts:
+              request: "0s"
+            backendRefs:
+              - identifier: app
+                port: *port
 
     persistence:
       config:
