@@ -2,7 +2,7 @@
 # Face helper for the Better Organizing AI Add-on (Stash plugin):
 # https://github.com/OpenSourceLuffy/stash-plugins/tree/main/plugins/BetterTaggingAI
 # Upstream ships no image, only host setup scripts; this does the same steps at build time.
-FROM python:3.13-slim
+FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
 # the pinned plugin commit, set in docker-bake.hcl
