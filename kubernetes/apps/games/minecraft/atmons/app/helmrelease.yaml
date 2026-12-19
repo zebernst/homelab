@@ -43,7 +43,7 @@ spec:
           atmons:
             image:
               repository: ghcr.io/itzg/minecraft-server
-              tag: 2026.11.1-java21
+              tag: 2026.12.0-java21
             env:
               EULA: "true"
               TZ: America/Chicago
@@ -116,7 +116,7 @@ spec:
           bluemap:
             image:
               repository: ghcr.io/bluemap-minecraft/bluemap
-              tag: v5.29
+              tag: v5.31
             args: ["-r", "-u", "-w", "-n", "/data/mods"]
             env:
               JAVA_TOOL_OPTIONS: "-Xmx3G"
