@@ -425,7 +425,7 @@ spec:
         cnpg:
           # renovate: depName="CloudNativePG"
           gnetId: 20417
-          revision: 4
+          revision: 5
           datasource:
             - { name: DS_PROMETHEUS, value: Prometheus }
         dragonfly:
