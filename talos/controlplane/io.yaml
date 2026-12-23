@@ -3,8 +3,6 @@ machine:
   install:
     diskSelector:
       serial: 50026B728363711A
-    extraKernelArgs:
-      - intel_iommu=on          # PCI Passthrough
   network:
     hostname: io.k8s.internal
     interfaces:
