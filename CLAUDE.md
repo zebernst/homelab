@@ -49,7 +49,7 @@ The following environment variables are automatically set via mise:
 - `TALOSCONFIG`: Points to talos/talosconfig
 - `MINIJINJA_CONFIG_FILE`: Points to .minijinja.toml
 
-Version information is loaded from `kubernetes/apps/system-upgrade/versions.env`
+Talos and Kubernetes upgrades are declarative, handled by **tuppr**: the target versions live in `kubernetes/apps/system-upgrade/tuppr/upgrades/{talos,kubernetes}.yaml`, and Renovate bumps them. To upgrade, change the version there rather than running the `talos:upgrade-*` tasks by hand. `task talos:upgrade-k8s` reads its target version from that same `kubernetes.yaml`.
 
 ## Common Development Tasks
 
@@ -112,6 +112,39 @@ task volsync:state-resume
 task volsync:unlock
 ```
 
+### Validation
+
+CI (`.github/workflows/flux-check.yaml`) renders and diffs manifests with [flate](https://github.com/home-operations/flate) (installed via mise). Run the same check locally before pushing:
+
+```bash
+flate test helmrelease --path ./kubernetes --allow-missing-secrets
+flate test kustomization --path ./kubernetes --allow-missing-secrets
+```
+
+`hk` runs the pre-commit hooks (`hk.pkl`). The only hook keeps Fission package literals in sync with their source (see below).
+
+### OpenTofu (cloud resources)
+
+Stacks live in `tofu/<stack>/` (`b2`, `cloudflare`, `hetzner`), with shared modules in `tofu/modules/`. Tasks wrap `fnox exec`, which injects the secrets, so run tofu through them and not directly:
+
+```bash
+task tofu:plan STACK=cloudflare
+task tofu:apply STACK=cloudflare
+task tofu:validate STACK=cloudflare
+```
+
+### Fission functions
+
+Python functions live in `kubernetes/apps/fission/functions/<name>/` (`main.py` + `pyproject.toml`). Each `package.yaml` embeds the source as a zipped literal, so editing the `.py` file means regenerating that literal. The pre-commit hook does this automatically. To do it by hand:
+
+```bash
+task fission:new-function NAME=<name>   # scaffold
+task fission:check NAME=<name>          # is the literal stale?
+task fission:sync NAME=<name>           # update literal + rebuild on cluster
+```
+
+Builder and runtime images are in `containers/`, built by `container-build.yaml`.
+
 ## Architecture
 
 ### Directory Structure
@@ -120,9 +153,20 @@ task volsync:unlock
 kubernetes/
 ├── apps/           # Application deployments organized by namespace
 ├── bootstrap/      # Initial cluster bootstrap (helmfile + secrets)
-├── components/     # Reusable kustomize components (volsync, keda, common)
+├── components/     # Reusable kustomize components (volsync, cnpg-database, keda, vmrule, common)
 └── flux/           # Core Flux GitOps configuration
+tofu/               # OpenTofu stacks for cloud resources (Cloudflare, B2, Hetzner)
+containers/         # Custom container images (Fission builder/runtime)
+docs/runbooks/      # Operational runbooks for one-off procedures
 ```
+
+### Components and postBuild substitution
+
+Shared functionality is pulled into an app from its `ks.yaml`, through `spec.components` (e.g. `../../../../components/volsync`), and configured with `spec.postBuild.substitute`. Components read `${VAR:=default}` placeholders, so set only what differs from the defaults:
+- `volsync`: `APP` (required), `VOLSYNC_CAPACITY` (5Gi), `VOLSYNC_STORAGECLASS` (ceph-block), `VOLSYNC_PUID`/`VOLSYNC_PGID` (568), …
+- `cnpg-database`: `APP`, `CNPG_CLUSTER` (redspot), `OP_ITEM` (defaults to `APP`), `OP_USER`/`OP_PASS`
+
+Read the component's YAML for the full list before adding one to an app.
 
 ### Talos Configuration
 
