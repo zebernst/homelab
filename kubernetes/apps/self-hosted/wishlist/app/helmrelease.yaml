@@ -76,6 +76,8 @@ spec:
         size: 10Gi
         accessMode: ReadWriteOnce
         storageClass: ceph-block
+        # Lets the claim outlive the chart when the volsync component takes it over
+        retain: true
         advancedMounts:
           wishlist:
             wishlist:
