@@ -66,6 +66,7 @@ spec:
                 zebernst
               INIT_MEMORY: 2G
               MAX_MEMORY: &max-memory 14G
+              RCON_PORT: "25578"
               MAX_TICK_TIME: "-1"
             envFrom:
               - secretRef:

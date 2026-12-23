@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# VolSync's PVC, secret and restore path, with its scheduled backup replaced by
+# a CronJob that pauses world saves over RCON while it reads the files.
+# Takes the same VOLSYNC_* substitutions as the volsync component.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+components:
+  - ../volsync
+resources:
+  - configmap.yaml
+  - cronjob.yaml
+  - vmrule.yaml
+patches:
+  - target:
+      group: volsync.backube
+      kind: ReplicationSource
+    patch: |
+      $patch: delete
+      apiVersion: volsync.backube/v1alpha1
+      kind: ReplicationSource
+      metadata:
+        name: _
