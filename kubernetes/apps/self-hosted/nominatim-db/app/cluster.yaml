@@ -17,8 +17,8 @@ spec:
     storageClass: ceph-block
   resources:
     requests:
-      cpu: "2"
-      memory: 24Gi
+      cpu: 500m
+      memory: 4Gi
     limits:
       memory: 28Gi
   affinity:

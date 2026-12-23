@@ -61,7 +61,8 @@ spec:
               readiness: *probe
             resources:
               requests:
-                cpu: 10m
+                cpu: 50m
+                memory: 512Mi
               limits:
                 memory: 1Gi
     defaultPodOptions:

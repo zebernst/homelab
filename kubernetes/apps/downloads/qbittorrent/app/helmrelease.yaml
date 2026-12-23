@@ -52,7 +52,8 @@ spec:
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
-                cpu: 100m
+                cpu: 500m
+                memory: 1536Mi
 #              limits:
 #                memory: 8Gi
     defaultPodOptions:

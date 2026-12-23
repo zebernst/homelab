@@ -19,6 +19,10 @@ spec:
   upgrade:
     crds: CreateReplace
   values:
+    resources:
+      requests:
+        cpu: 150m
+        memory: 128Mi
     priorityClassName: database-critical
     crds:
       create: true

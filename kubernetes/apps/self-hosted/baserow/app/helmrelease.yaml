@@ -67,8 +67,8 @@ spec:
                   periodSeconds: 5
             resources:
               requests:
-                cpu: 50m
-                memory: 1Gi
+                cpu: 100m
+                memory: 2560Mi
               limits:
                 memory: 4Gi
           valkey:

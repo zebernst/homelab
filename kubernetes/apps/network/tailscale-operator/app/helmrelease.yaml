@@ -31,6 +31,10 @@ spec:
   values:
     priorityClassName: network-critical
     operatorConfig:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 112Mi
       defaultTags:
         - "tag:k8s-operator"
       tolerations:

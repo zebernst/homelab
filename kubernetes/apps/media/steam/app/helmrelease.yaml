@@ -48,8 +48,8 @@ spec:
               privileged: true
             resources:
               requests:
-                memory: 24G
-                cpu: 6
+                memory: 10Gi
+                cpu: 2
               limits:
                 memory: 24G
                 cpu: 6

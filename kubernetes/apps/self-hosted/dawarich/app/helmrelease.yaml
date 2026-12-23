@@ -89,7 +89,7 @@ spec:
             resources:
               requests:
                 cpu: 50m
-                memory: 768Mi
+                memory: 928Mi
               limits:
                 memory: 1536Mi
           sidekiq:

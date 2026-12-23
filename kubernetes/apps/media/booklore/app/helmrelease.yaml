@@ -16,6 +16,10 @@ spec:
       booklore:
         containers:
           booklore:
+            resources:
+              requests:
+                cpu: 100m
+                memory: 2304Mi
             image:
               repository: grimmory/grimmory
               tag: v3.5.1

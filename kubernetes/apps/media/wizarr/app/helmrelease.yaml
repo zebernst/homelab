@@ -30,8 +30,8 @@ spec:
               PGID: 568
             resources:
               requests:
-                cpu: 15m
-                memory: 300Mi
+                cpu: 75m
+                memory: 576Mi
               limits:
                 memory: 1Gi
     defaultPodOptions:

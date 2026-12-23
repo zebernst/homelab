@@ -34,10 +34,60 @@ spec:
       rbd:
         enabled: true
         name: rook-ceph.rbd.csi.ceph.com
+        nodePlugin:
+          resources: &nodeResources
+            plugin:
+              requests:
+                cpu: 50m
+                memory: 160Mi
+              limits:
+                memory: 1Gi
+            registrar:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+        controllerPlugin:
+          resources: &controllerResources
+            plugin:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+            attacher:
+              requests:
+                cpu: 10m
+                memory: 96Mi
+              limits:
+                memory: 256Mi
+            provisioner:
+              requests:
+                cpu: 10m
+                memory: 96Mi
+              limits:
+                memory: 256Mi
+            resizer:
+              requests:
+                cpu: 10m
+                memory: 96Mi
+              limits:
+                memory: 256Mi
+            snapshotter:
+              requests:
+                cpu: 10m
+                memory: 96Mi
+              limits:
+                memory: 256Mi
         snapshotPolicy: volumeSnapshot
       cephfs:
         enabled: true
         name: rook-ceph.cephfs.csi.ceph.com
+        nodePlugin:
+          resources: *nodeResources
+        controllerPlugin:
+          resources: *controllerResources
         snapshotPolicy: volumeSnapshot
         kernelMountOptions:
           ms_mode: prefer-crc

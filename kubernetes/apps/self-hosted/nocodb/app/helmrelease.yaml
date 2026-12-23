@@ -36,8 +36,8 @@ spec:
             envFrom: *envFrom
             resources:
               requests:
-                cpu: 5m
-                memory: 128M
+                cpu: 50m
+                memory: 576Mi
               limits:
                 memory: 2G
     defaultPodOptions:

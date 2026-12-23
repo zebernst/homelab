@@ -25,6 +25,10 @@ spec:
   interval: 1h
 
   values:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
     config:
       service: |-
         [SERVICE]

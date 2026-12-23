@@ -3,15 +3,27 @@ priorityClassName: control-plane-critical
 installCRDs: true
 replicaCount: 1
 leaderElect: true
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
 image:
   repository: ghcr.io/external-secrets/external-secrets
 webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 192Mi
   image:
     repository: ghcr.io/external-secrets/external-secrets
   serviceMonitor:
     enabled: true
     interval: 1m
 certController:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 96Mi
   image:
     repository: ghcr.io/external-secrets/external-secrets
   serviceMonitor:

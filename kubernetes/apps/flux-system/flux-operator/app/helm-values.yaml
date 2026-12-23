@@ -1,3 +1,7 @@
 ---
 serviceMonitor:
   create: true
+resources:
+  requests:
+    cpu: 25m
+    memory: 320Mi

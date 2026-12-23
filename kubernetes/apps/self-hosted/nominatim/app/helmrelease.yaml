@@ -134,8 +134,8 @@ spec:
                   failureThreshold: 3
             resources:
               requests:
-                cpu: 500m
-                memory: 16Gi
+                cpu: 100m
+                memory: 2Gi
               limits:
                 memory: 24Gi
         pod:

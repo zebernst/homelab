@@ -16,6 +16,10 @@ spec:
       shelfmark:
         containers:
           shelfmark:
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
             image:
               repository: ghcr.io/calibrain/shelfmark
               tag: v1.7.2

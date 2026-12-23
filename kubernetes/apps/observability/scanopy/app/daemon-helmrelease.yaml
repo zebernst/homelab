@@ -49,8 +49,8 @@ spec:
               privileged: true
             resources:
               requests:
-                cpu: 50m
-                memory: 128Mi
+                cpu: 10m
+                memory: 48Mi
               limits:
                 memory: 512Mi
     defaultPodOptions:
