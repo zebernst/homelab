@@ -2,18 +2,6 @@
 machine:
   network:
     interfaces:
-      - interface: bond0
-        bond:
-          deviceSelectors: [ { hardwareAddr: "58:47:ca:7a:*", driver: igc } ]
-          mode: 802.3ad
-          xmitHashPolicy: layer3+4
-          lacpRate: fast
-          miimon: 1000
-        dhcp: true
-        mtu: 9000
-        vlans:
-          - { vlanId: 20, dhcp: false, mtu: 1500 }
-          - { vlanId: 30, dhcp: false, mtu: 1500 }
       - # ganymede
         deviceSelector: { busPath: 0-1.0 }
         dhcp: false
@@ -36,13 +24,3 @@ kind: UnattendedInstallConfig
 provisioning:
   diskSelector:
     match: disk.serial == "50026B728363711A"
----
-apiVersion: v1alpha1
-kind: KubeNodeConfig
-labels:
-  topology.kubernetes.io/zone: m
----
-apiVersion: v1alpha1
-kind: SysfsConfig
-params:
-  devices.system.cpu.intel_pstate.hwp_dynamic_boost: "1"

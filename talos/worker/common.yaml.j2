@@ -9,3 +9,8 @@ apiVersion: v1alpha1
 kind: KubeAPIServerCAConfig
 acceptedCAs:
   - !!binary op://Secrets/talos/CLUSTER_CA_CRT
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  topology.kubernetes.io/zone: w

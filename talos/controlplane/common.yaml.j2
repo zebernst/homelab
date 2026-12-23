@@ -4,6 +4,20 @@ machine:
   ca:
     crt: op://Secrets/talos/MACHINE_CA_CRT
     key: op://Secrets/talos/MACHINE_CA_KEY
+  network:
+    interfaces:
+      - interface: bond0
+        bond:
+          deviceSelectors: [ { hardwareAddr: "58:47:ca:7a:*", driver: igc } ]
+          mode: 802.3ad
+          xmitHashPolicy: layer3+4
+          lacpRate: fast
+          miimon: 1000
+        dhcp: true
+        mtu: 9000
+        vlans:
+          - { vlanId: 20, dhcp: false, mtu: 1500 }
+          - { vlanId: 30, dhcp: false, mtu: 1500 }
 cluster:
   # The etcd documents only exist from Talos v1.15.
   etcd:
@@ -19,6 +33,12 @@ kind: KubeNodeConfig
 labels:
   # Without a matching NoSchedule taint, workloads can run on the control plane.
   node-role.kubernetes.io/control-plane: ""
+  topology.kubernetes.io/zone: m
+---
+apiVersion: v1alpha1
+kind: SysfsConfig
+params:
+  devices.system.cpu.intel_pstate.hwp_dynamic_boost: "1"
 ---
 # The Kubernetes PKI documents want PEM. 1Password stores it base64-encoded, and !!binary decodes it.
 apiVersion: v1alpha1

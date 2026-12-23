@@ -66,8 +66,3 @@ config:
     - key: "nvidia.com/gpu"
       value: "true"
       effect: PreferNoSchedule
----
-apiVersion: v1alpha1
-kind: KubeNodeConfig
-labels:
-  topology.kubernetes.io/zone: w
