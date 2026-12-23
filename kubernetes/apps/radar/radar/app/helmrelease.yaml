@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/ocirepository_v1.json
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: radar
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    # renovate: datasource=docker depName=ghcr.io/skyhook-io/charts/radar
+    tag: 1.24.1
+  url: oci://ghcr.io/skyhook-io/charts/radar
+  verify:
+    provider: cosign
+    matchOIDCIdentity:
+      - issuer: ^https://token\.actions\.githubusercontent\.com$
+        subject: ^https://github\.com/skyhook-io/helm-charts/\.github/workflows/release\.yml@refs/heads/main$
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: radar
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: radar
+  valuesFrom:
+    - kind: Secret
+      name: radar-secret
+      valuesKey: RADAR_OIDC_CLIENT_ID
+      targetPath: auth.oidc.clientID
+
+  values:
+    auth:
+      mode: oidc
+      existingSecret: radar-secret
+      existingSecretKey: RADAR_AUTH_SECRET
+      oidc:
+        issuerURL: https://id.zebernst.dev
+        existingSecret: radar-secret
+        clientSecretKey: RADAR_OIDC_CLIENT_SECRET
+        redirectURL: https://radar.jptr.zebernst.dev/auth/callback
+        postLogoutRedirectURL: https://radar.jptr.zebernst.dev
+        enablePKCE: true
+        # Same claim Grafana logs in with; avoids the email_verified check
+        usernameClaim: preferred_username
+        usernamePrefix: "pocket-id:"
+        groupsPrefix: "pocket-id:"
+    # Flux owns Helm releases and upgrades; keep Radar from changing them
+    disableHelmWrite: true
+    disableSelfUpgrade: true
+    # Remote MCP clients sign in through Pocket ID and act with the user's RBAC.
+    # OAuth state is in memory: clients re-authorize after a pod restart.
+    mcp:
+      oauth:
+        enabled: true
+    rbac:
+      # CRD groups in this cluster that the chart's crdGroups don't cover
+      additionalCrdGroups:
+        - csi.ceph.io
+        - dragonflydb.io
+        - fission.io
+        - jaegertracing.io
+        - monitoring.giantswarm.io
+        - observability.giantswarm.io
+        - tailscale.com
+        - tuppr.home-operations.com
+        - volsync.backube
+    timeline:
+      storage: sqlite
+      retention: 168h
+      maxSize: 1500Mi
+    persistence:
+      enabled: true
+      storageClassName: ceph-block
+      size: 2Gi
+    traffic:
+      prometheusUrl: http://vmsingle-vmks.observability.svc.cluster.local:8428
+    usageReporting:
+      enabled: false
+    hideCloudHints: true
+    httpRoute:
+      enabled: true
+      annotations:
+        gatus.home-operations.com/endpoint: |
+          name: radar
+          group: radar
+          path: /api/health
+      parentRefs:
+        - name: tailscale
+          namespace: kube-system
+          sectionName: https-canon
+      hostnames:
+        - radar.jptr.zebernst.dev
+      # SSE streams, pod terminals and port-forwards stay open
+      defaultTimeout: 0s
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 1Gi

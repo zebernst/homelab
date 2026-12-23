@@ -18,6 +18,7 @@ resources:
   - node-feature-discovery/ks.yaml
   - node-problem-detector/ks.yaml
   - nvidia-device-plugin/ks.yaml
+  - cluster-users/ks.yaml
   - priority-class/ks.yaml
   - reloader/ks.yaml
   - snapshot-controller/ks.yaml
