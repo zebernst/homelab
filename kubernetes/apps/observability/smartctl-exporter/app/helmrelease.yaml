@@ -25,6 +25,10 @@ spec:
 
   values:
     fullnameOverride: *app
+    # Only renders a RoleBinding to the PodSecurityPolicy-era ClusterRole
+    # "unrestricted-psp", which no longer exists (PSP was removed in k8s 1.25)
+    rbac:
+      create: false
     prometheusRules:
       enabled: false
     serviceMonitor:
