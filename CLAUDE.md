@@ -173,6 +173,7 @@ Read the component's YAML for the full list before adding one to an app.
 Talos machine configs are templated using Jinja2 (minijinja-cli) with 1Password secret injection:
 - Template: `talos/machineconfig.yaml.j2`
 - Node-specific patches: `talos/controlplane/<node>.yaml` and `talos/worker/<node>.yaml`
+- Image contents (system extensions, kernel args): `talos/schematics/<node>.yaml`, falling back to `talos/schematics/<machine-type>.yaml`. `task talos:apply-node` resolves the file to a factory.talos.dev schematic ID and passes it to the template as `schematic`
 - Secrets referenced via `op://` format (1Password)
 
 The template uses `ENV.MACHINE_TYPE` to differentiate between controlplane and worker configs.

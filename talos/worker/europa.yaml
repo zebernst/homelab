@@ -14,7 +14,6 @@ machine:
   install:
     diskSelector:
       serial: S5H9NS0N517111K
-    image: factory.talos.dev/installer/11e1436a4fdd0dd178896f8d90eaeadebe8376d3917c07125147e5347a9c0dce:v1.13.13
   kernel:
     modules:
       - name: nvidia
