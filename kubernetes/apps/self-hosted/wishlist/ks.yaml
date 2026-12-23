@@ -10,15 +10,6 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  components:
-    - ../../../../components/volsync
-  dependsOn:
-    - name: onepassword
-      namespace: external-secrets
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
-    - name: volsync
-      namespace: volsync-system
   interval: 30m
   retryInterval: 1m
   timeout: 5m
@@ -29,9 +20,3 @@ spec:
     name: flux-system
     namespace: flux-system
   wait: false
-  postBuild:
-    substitute:
-      APP: *app
-      VOLSYNC_CAPACITY: 10Gi
-      VOLSYNC_PUID: "1000"
-      VOLSYNC_PGID: "1000"
