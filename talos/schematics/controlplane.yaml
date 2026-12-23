@@ -10,6 +10,7 @@ customization:
     - mitigations=off         # Less security, faster puter
     - security=none           # Less security, faster puter
     - talos.auditd.disabled=1 # Less security, faster puter
+    - workqueue.power_efficient=1 # Leave idle cores asleep, less heat
   systemExtensions:
     officialExtensions:
       - siderolabs/i915
