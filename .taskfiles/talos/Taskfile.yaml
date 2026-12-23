@@ -52,12 +52,13 @@ tasks:
       TALOS_IMAGE:
         sh: |-
           talosctl --nodes {{.NODE}} get machineconfig --output=jsonpath='{.spec}' \
-            | yq '.machine.install.image'
+            | yq 'select(.kind == "UnattendedInstallConfig").installer.image'
     requires:
       vars: [NODE]
     preconditions:
       - talosctl config info
       - talosctl --nodes {{.NODE}} get machineconfig
+      - test -n "{{.TALOS_IMAGE}}"
       - which minijinja-cli talosctl yq
 
   upgrade-k8s:
