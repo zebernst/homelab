@@ -59,9 +59,9 @@ spec:
         mgr:
           requests:
             cpu: 500m
-            memory: 3Gi
+            memory: 4Gi
           limits:
-            memory: 3Gi
+            memory: 4Gi
         mon:
           requests:
             cpu: 1000m
