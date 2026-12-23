@@ -3,8 +3,6 @@ machine:
   install:
     diskSelector:
       serial: 50026B728363E11C
-    extraKernelArgs:
-      - intel_iommu=on          # PCI Passthrough
   network:
     hostname: ganymede.k8s.internal
     interfaces:
