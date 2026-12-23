@@ -71,7 +71,11 @@ labels:
 apiVersion: v1alpha1
 kind: SysfsConfig
 params:
-  devices.system.cpu.intel_pstate.hwp_dynamic_boost: "1"
+  devices.system.cpu.intel_pstate.hwp_dynamic_boost: "0"
+  # The i9-12900H has 20 threads, and each one has its own setting.
+  {% for cpu in range(20) %}
+  devices.system.cpu.cpufreq.policy{{ cpu }}.energy_performance_preference: balance_power
+  {% endfor %}
 ---
 # The Kubernetes PKI documents want PEM. 1Password stores it base64-encoded, and !!binary decodes it.
 apiVersion: v1alpha1
