@@ -6,3 +6,17 @@ resources:
   - externalsecret.yaml
   - helmrelease.yaml
   - vmprobe.yaml
+# Keep the config volume and its backups when the booklore Kustomization is replaced by
+# grimmory, which adopts them. These live here because cluster-apps overwrites spec.patches.
+patches:
+  - target:
+      kind: PersistentVolumeClaim|ReplicationSource|ReplicationDestination
+    patch: &keep |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          kustomize.toolkit.fluxcd.io/prune: disabled
+  - target:
+      kind: ExternalSecret
+      name: .*-restic
+    patch: *keep
