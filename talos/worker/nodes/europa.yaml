@@ -1,0 +1,68 @@
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: enp12s0
+mtu: 9000
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: enp12s0
+clientIdentifier: none # Keeps the DHCP requests, and so the leases, as they were
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: europa.k8s.internal
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.serial == "S5H9NS0N517111K"
+---
+apiVersion: v1alpha1
+kind: ExistingVolumeConfig
+name: extra
+discovery:
+  volumeSelector:
+    match: disk.serial == "S7KGNU0XC10841D" && volume.partition_index == 1u
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_uvm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_drm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_modeset
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: uinput
+---
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  net.core.bpf_jit_harden: "1" # required for NVIDIA kernel modules
+---
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: nvidia
+content: |
+  [plugins."io.containerd.cri.v1.runtime"]
+    [plugins."io.containerd.cri.v1.runtime".containerd]
+      default_runtime_name = "nvidia"
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  registerWithTaints:
+    - key: "nvidia.com/gpu"
+      value: "true"
+      effect: PreferNoSchedule

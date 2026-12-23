@@ -1,0 +1,137 @@
+---
+# Shared by every node. <machine type>/common.yaml.j2 and then <machine type>/nodes/<node>.yaml are
+# patched on top: a document merges into the one with the same kind and name.
+#
+# This first document holds the Talos fields that have no document of their own in v1.14.
+version: v1alpha1
+machine:
+  token: op://Secrets/talos/MACHINE_TOKEN
+  features:
+    rbac: true
+    apidCheckExtKeyUsage: true
+    diskQuotaSupport: true
+cluster:
+  token: op://Secrets/talos/CLUSTER_TOKEN
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 192.168.10.1
+searchDomains:
+  disableDefault: true
+hostDNS:
+  enabled: true
+  forwardKubeDNSToHost: false
+  resolveMemberNames: true
+---
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ntp:
+  servers:
+    - nas.internal
+    - time.cloudflare.com
+    - time.nist.gov
+---
+apiVersion: v1alpha1
+kind: DiscoveryServiceConfig
+name: default
+endpoint: https://discovery.talos.dev/
+---
+apiVersion: v1alpha1
+kind: DiscoveryIdentityConfig
+clusterID: op://Secrets/talos/CLUSTER_ID
+clusterSecret: op://Secrets/talos/CLUSTER_SECRET
+---
+# The install disk is set per node. Kernel args come from talos/schematics.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/installer/{{ schematic }}:v1.14.9
+provisioning:
+  wipe: false
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nbd
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: thunderbolt
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: thunderbolt_net
+---
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  fs.inotify.max_user_watches: "1048576"   # Watchdog
+  fs.inotify.max_user_instances: "8192"    # Watchdog
+  net.core.default_qdisc: fq               # 10Gb/s
+  net.core.rmem_max: "67108864"            # 10Gb/s | Cloudflared / QUIC
+  net.core.wmem_max: "67108864"            # 10Gb/s | Cloudflared / QUIC
+  net.ipv4.tcp_congestion_control: bbr     # 10Gb/s
+  net.ipv4.tcp_fastopen: "3"               # Send and accept data in the opening SYN packet
+  net.ipv4.tcp_mtu_probing: "1"            # 10Gb/s | Jumbo frames
+  net.ipv4.tcp_rmem: 4096 87380 33554432   # 10Gb/s
+  net.ipv4.tcp_wmem: 4096 65536 33554432   # 10Gb/s
+  net.ipv4.tcp_window_scaling: "1"         # 10Gb/s
+  vm.nr_hugepages: "1024"                  # PostgreSQL
+  user.max_user_namespaces: "11255"        # Steam/Flatpak support
+---
+apiVersion: v1alpha1
+kind: UdevRulesConfig
+rules:
+  - # Thunderbolt
+    ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{authorized}=="0", ATTR{authorized}="1"
+  - # Intel GPU
+    SUBSYSTEM=="drm", KERNEL=="renderD*", GROUP="44", MODE="0660"
+---
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: nfsmount.conf
+mode: 0o644
+contents: |
+  [ NFSMount_Global_Options ]
+  nfsvers=4.1
+  hard=True
+  nconnect=16
+  noatime=True
+---
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: images
+content: |
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: jupiter
+endpoint: https://k8s.internal:6443
+---
+# No KubeFlannelCNIConfig document, because Cilium is the CNI.
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+podSubnets: ["10.244.0.0/16"]
+serviceSubnets: ["10.245.0.0/16"]
+---
+apiVersion: v1alpha1
+kind: KubePrismConfig
+port: 7445
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+image: ghcr.io/siderolabs/kubelet:v1.36.3
+config:
+  maxPods: 150
+  serializeImagePulls: false
+defaultRuntimeSeccompProfileEnabled: true
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+  validSubnets: ["192.168.10.0/24"]
+labels:
+  topology.kubernetes.io/region: jupiter

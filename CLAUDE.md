@@ -171,12 +171,13 @@ Read the component's YAML for the full list before adding one to an app.
 ### Talos Configuration
 
 Talos machine configs are templated using Jinja2 (minijinja-cli) with 1Password secret injection:
-- Template: `talos/machineconfig.yaml.j2`
-- Node-specific patches: `talos/controlplane/<node>.yaml` and `talos/worker/<node>.yaml`
-- Image contents (system extensions, kernel args): `talos/schematics/<node>.yaml`, falling back to `talos/schematics/<machine-type>.yaml`. `task talos:apply-node` resolves the file to a factory.talos.dev schematic ID and passes it to the template as `schematic`
+- `talos/common.yaml.j2`: shared by every node. It uses Talos's one-document-per-setting format. The leading `version: v1alpha1` document holds only what has no document of its own yet
+- `talos/<machine-type>/common.yaml.j2`: shared by the control plane or the workers
+- `talos/<machine-type>/nodes/<node>.yaml`: one node. Not templated, so no secrets here
+- `task talos:apply-node` patches them on top of each other in that order. A document merges into the earlier one with the same `kind` and `name`
+- Never rename `key2` in `KubeEtcdEncryptionConfig`: every existing Secret in etcd is stored under that name
+- Image contents (system extensions, kernel args): `talos/schematics/<node>.yaml`, falling back to `talos/schematics/<machine-type>.yaml`. `task talos:apply-node` resolves the file to a factory.talos.dev schematic ID and passes it to `talos/common.yaml.j2` as `schematic`
 - Secrets referenced via `op://` format (1Password)
-
-The template uses `ENV.MACHINE_TYPE` to differentiate between controlplane and worker configs.
 
 ### GitOps with Flux
 
