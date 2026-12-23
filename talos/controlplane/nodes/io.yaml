@@ -1,20 +1,4 @@
 ---
-machine:
-  network:
-    interfaces:
-      - # ganymede
-        deviceSelector: { busPath: 0-1.0 }
-        dhcp: false
-        mtu: 65520
-        addresses: [169.254.255.10/32]
-        routes: [{ network: 169.254.255.11/32, metric: 2048 }]
-      - # callisto
-        deviceSelector: { busPath: 1-1.0 }
-        dhcp: false
-        mtu: 65520
-        addresses: [169.254.255.10/32]
-        routes: [{ network: 169.254.255.12/32, metric: 2048 }]
----
 apiVersion: v1alpha1
 kind: HostnameConfig
 hostname: io.k8s.internal
@@ -24,3 +8,23 @@ kind: UnattendedInstallConfig
 provisioning:
   diskSelector:
     match: disk.serial == "50026B728363711A"
+---
+# ganymede
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb0
+addresses:
+  - address: 169.254.255.10/32
+routes:
+  - destination: 169.254.255.11/32
+    metric: 2048
+---
+# callisto
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb1
+addresses:
+  - address: 169.254.255.10/32
+routes:
+  - destination: 169.254.255.12/32
+    metric: 2048

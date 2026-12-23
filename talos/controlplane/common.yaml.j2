@@ -4,20 +4,6 @@ machine:
   ca:
     crt: op://Secrets/talos/MACHINE_CA_CRT
     key: op://Secrets/talos/MACHINE_CA_KEY
-  network:
-    interfaces:
-      - interface: bond0
-        bond:
-          deviceSelectors: [ { hardwareAddr: "58:47:ca:7a:*", driver: igc } ]
-          mode: 802.3ad
-          xmitHashPolicy: layer3+4
-          lacpRate: fast
-          miimon: 1000
-        dhcp: true
-        mtu: 9000
-        vlans:
-          - { vlanId: 20, dhcp: false, mtu: 1500 }
-          - { vlanId: 30, dhcp: false, mtu: 1500 }
 cluster:
   # The etcd documents only exist from Talos v1.15.
   etcd:
@@ -27,6 +13,53 @@ cluster:
       key: op://Secrets/talos/CLUSTER_ETCD_CA_KEY
     extraArgs:
       listen-metrics-urls: http://0.0.0.0:2381
+---
+# Selected by driver, because the BIOS settings can change the interface names.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: lan%d
+selector:
+  match: link.driver == "igc" && glob("58:47:ca:7a:*", mac(link.permanent_addr))
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links: [lan0, lan1]
+bondMode: 802.3ad
+xmitHashPolicy: layer3+4
+lacpRate: fast
+miimon: 1000
+updelay: 0
+downdelay: 0
+mtu: 9000
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+clientIdentifier: none # Keeps the DHCP requests, and so the leases, as they were
+---
+# Thunderbolt ring between the control planes. Interface names and MACs change on every boot.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: tb0
+selector:
+  match: link.bus_path == "0-1.0"
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb0
+mtu: 65520
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: tb1
+selector:
+  match: link.bus_path == "1-1.0"
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb1
+mtu: 65520
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
