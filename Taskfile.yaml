@@ -10,9 +10,6 @@ vars:
   TALOS_DIR: '{{.ROOT_DIR}}/talos'
   TOFU_DIR: '{{.ROOT_DIR}}/tofu'
 
-dotenv:
-  - '{{.KUBERNETES_DIR}}/apps/system-upgrade/versions.env'
-
 env:
   KUBECONFIG: '{{.KUBERNETES_DIR}}/kubeconfig'
   MINIJINJA_CONFIG_FILE: '{{.ROOT_DIR}}/.minijinja.toml'

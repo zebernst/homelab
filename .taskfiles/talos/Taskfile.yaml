@@ -51,14 +51,16 @@ tasks:
 
   upgrade-k8s:
     desc: Upgrade Kubernetes across the whole cluster
-    cmd: talosctl --nodes {{.RANDOM_CONTROLLER}} upgrade-k8s --to $KUBERNETES_VERSION
+    cmd: talosctl --nodes {{.RANDOM_CONTROLLER}} upgrade-k8s --to {{.KUBERNETES_VERSION}}
     vars:
+      KUBERNETES_VERSION:
+        sh: yq '.spec.kubernetes.version' {{.KUBERNETES_DIR}}/apps/system-upgrade/tuppr/upgrades/kubernetes.yaml
       RANDOM_CONTROLLER:
-        sh: talosctl config info --output json | jq --raw-output '.endpoints[]' | shuf -n 1
+        sh: talosctl config info --output json | jq --raw-output '.endpoints[]' | sort -R | head -n 1
     preconditions:
       - talosctl config info
       - talosctl --nodes {{.RANDOM_CONTROLLER}} get machineconfig
-      - which jq talosctl
+      - which jq talosctl yq
 
   reboot-node:
     desc: Reboot Talos on a single node [NODE=required] [MODE=default]
@@ -112,7 +114,7 @@ tasks:
     cmd: talosctl kubeconfig --nodes {{.RANDOM_CONTROLLER}} --force {{.KUBERNETES_DIR}}
     vars:
       RANDOM_CONTROLLER:
-        sh: talosctl config info --output json | jq --raw-output '.endpoints[]' | shuf -n 1
+        sh: talosctl config info --output json | jq --raw-output '.endpoints[]' | sort -R | head -n 1
     preconditions:
       - talosctl config info
       - talosctl --nodes {{.RANDOM_CONTROLLER}} get machineconfig
