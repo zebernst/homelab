@@ -117,8 +117,8 @@ task volsync:unlock
 CI (`.github/workflows/flux-check.yaml`) renders and diffs manifests with [flate](https://github.com/home-operations/flate) (installed via mise). Run the same check locally before pushing:
 
 ```bash
-flate test helmrelease --path ./kubernetes --allow-missing-secrets
-flate test kustomization --path ./kubernetes --allow-missing-secrets
+flate test helmrelease --path ./kubernetes --allow-missing-kinds Secret
+flate test kustomization --path ./kubernetes --allow-missing-kinds Secret
 ```
 
 `hk` runs the pre-commit hooks (`hk.pkl`). The only hook keeps Fission package literals in sync with their source (see below).
