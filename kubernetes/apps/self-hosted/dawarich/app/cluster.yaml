@@ -6,6 +6,7 @@ metadata:
   name: dawarich-db
 spec:
   instances: 1
+  enablePDB: false # single instance: a PDB would only block node drains
   imageName: ghcr.io/cloudnative-pg/postgis:17-3.5
   primaryUpdateStrategy: unsupervised
   storage:
