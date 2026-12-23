@@ -7,6 +7,11 @@ metadata:
 spec:
   interval: 30m
   timeout: 15m
+  upgrade:
+    # A rolling Ceph upgrade can outlast the timeout, and the cluster-wide rollback
+    # strategy would then downgrade Ceph mid-roll, onto CephX keys it can't read.
+    # CephCluster health is still gated by healthCheckExprs in ks.yaml.
+    disableWait: true
   chart:
     spec:
       chart: rook-ceph-cluster
@@ -22,12 +27,6 @@ spec:
       createPrometheusRules: true
     toolbox:
       enabled: true
-    # Held at the running version: the chart default (v20.2.4) must be rolled out
-    # together with a CephX key rotation, or Ceph reports HEALTH_ERR.
-    # https://rook.io/docs/rook/v1.20/Storage-Configuration/Advanced/cephx-key-rotation/
-    cephImage:
-      repository: quay.io/ceph/ceph
-      tag: v20.2.2
     cephClusterSpec:
       cephConfig:
         mgr:
@@ -41,6 +40,26 @@ spec:
       csi:
         readAffinity:
           enabled: true
+      # CVE-2025-30156: rotate daemon keys to aes256k together with Ceph v20.2.4.
+      # CSI keys stay on aes until every node runs Linux 7.0+.
+      # https://rook.io/docs/rook/v1.20/Storage-Configuration/Advanced/cephx-key-rotation/
+      security:
+        cephx:
+          daemon:
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+          csi:
+            keyType: aes
+      # Expected while CSI keys are still aes. Set to `unmute` after moving them to
+      # aes256k; deleting an entry does not unmute it.
+      healthCheck:
+        muteHealthWarning:
+          AUTH_INSECURE_CLIENT_KEY_TYPE:
+            policy: mute
+          AUTH_INSECURE_KEYS_ALLOWED:
+            policy: mute
+          AUTH_INSECURE_KEYS_CREATABLE:
+            policy: mute
       dashboard:
         enabled: true
         urlPrefix: /
