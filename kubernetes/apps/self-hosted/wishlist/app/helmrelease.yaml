@@ -72,10 +72,7 @@ spec:
             sectionName: https
     persistence:
       data:
-        type: persistentVolumeClaim
-        size: 10Gi
-        accessMode: ReadWriteOnce
-        storageClass: ceph-block
+        existingClaim: *app
         advancedMounts:
           wishlist:
             wishlist:
