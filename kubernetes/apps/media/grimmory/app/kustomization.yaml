@@ -6,9 +6,19 @@ resources:
   - externalsecret.yaml
   - helmrelease.yaml
   - vmprobe.yaml
-# Keep the config volume and its backups when the booklore Kustomization is replaced by
-# grimmory, which adopts them. These live here because cluster-apps overwrites spec.patches.
+# These live here because cluster-apps overwrites spec.patches.
 patches:
+  # APP is still booklore for the volume, so point the scaler at the renamed Deployment
+  - target:
+      kind: ScaledObject
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: grimmory-nfs-scaler
+      - op: replace
+        path: /spec/scaleTargetRef/name
+        value: grimmory
+  # Keep the config volume and its backups when Flux prunes the old booklore Kustomization
   - target:
       kind: PersistentVolumeClaim|ReplicationSource|ReplicationDestination
     patch: &keep |-

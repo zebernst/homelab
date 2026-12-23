@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app booklore
+  name: &app grimmory
 spec:
   interval: 1h
   chartRef:
@@ -13,9 +13,9 @@ spec:
 
   values:
     controllers:
-      booklore:
+      grimmory:
         containers:
-          booklore:
+          grimmory:
             image:
               repository: grimmory/grimmory
               tag: v3.5.1
@@ -28,12 +28,12 @@ spec:
               DATABASE_USERNAME:
                 valueFrom:
                   secretKeyRef:
-                    name: booklore-secret
+                    name: grimmory-secret
                     key: DATABASE_USERNAME
               DATABASE_PASSWORD:
                 valueFrom:
                   secretKeyRef:
-                    name: booklore-secret
+                    name: grimmory-secret
                     key: DATABASE_PASSWORD
               SWAGGER_ENABLED: "false"
               # Pocket ID resolves to a private IP in-cluster; Grimmory's SSRF filter blocks it otherwise
@@ -110,6 +110,8 @@ spec:
             group: "{{ .Release.Namespace }}"
         hostnames:
           - "{{ .Release.Name }}.zebernst.dev"
+          # Old hostname, still served for existing bookmarks and e-readers
+          - booklore.zebernst.dev
         parentRefs:
           - name: external
             namespace: kube-system
@@ -124,10 +126,10 @@ spec:
 
     persistence:
       config:
-        existingClaim: *app
+        existingClaim: booklore
         advancedMounts:
-          booklore:
-            booklore:
+          grimmory:
+            grimmory:
               - path: /app/data
 
       media:
@@ -135,8 +137,8 @@ spec:
         server: nas.internal
         path: /volume1/media
         advancedMounts:
-          booklore:
-            booklore:
+          grimmory:
+            grimmory:
               - path: /books
                 subPath: books
               - path: /bookdrop
