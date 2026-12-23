@@ -125,8 +125,10 @@ spec:
     persistence:
       config:
         existingClaim: *app
-        globalMounts:
-          - path: /app/data
+        advancedMounts:
+          booklore:
+            booklore:
+              - path: /app/data
 
       media:
         type: nfs
