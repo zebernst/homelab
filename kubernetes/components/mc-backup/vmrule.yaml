@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: "${APP}-backup"
+spec:
+  groups:
+    - name: "${APP}-backup.rules"
+      rules:
+        # Runs are every 4 hours, so this is three missed in a row
+        - alert: MinecraftBackupStale
+          expr: |
+            time() - max(kube_cronjob_status_last_successful_time{cronjob="${APP}-backup"}) > 12 * 3600
+          annotations:
+            summary: >-
+              ${APP} has had no successful world backup for over 12 hours
+          for: 15m
+          labels:
+            severity: critical

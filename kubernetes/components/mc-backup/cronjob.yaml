@@ -1,0 +1,78 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: "${APP}-backup"
+spec:
+  schedule: "15 */4 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 10800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 568
+            runAsGroup: 568
+            fsGroup: 568
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: docker.io/itzg/mc-backup:2026.9.3@sha256:3ff6a1e8fa15ca4e4440b118676cf58c611a4079d4da8fe792b04a9a13619f16
+              command: ["/bin/bash", "/scripts/backup.sh"]
+              env:
+                - name: SERVER_HOST
+                  value: "${APP}"
+                - name: SERVER_PORT
+                  value: "25565"
+                - name: RCON_HOST
+                  value: "${APP}-rcon"
+                - name: RCON_PORT
+                  value: "25578"
+                - name: RCON_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: "${APP}-secret"
+                      key: RCON_PASSWORD
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/restic-cache
+              envFrom:
+                - secretRef:
+                    name: "${APP}-restic-secret"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 2Gi
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: "${APP}"
+            - name: scripts
+              configMap:
+                name: "${APP}-backup"
+            - name: tmp
+              emptyDir: {}

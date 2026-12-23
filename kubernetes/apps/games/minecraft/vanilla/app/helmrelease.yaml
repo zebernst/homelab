@@ -56,6 +56,7 @@ spec:
               PAUSE_WHEN_EMPTY_SECONDS: "60"
               INIT_MEMORY: 1G
               MAX_MEMORY: &max-memory 4G
+              RCON_PORT: "25578"
             envFrom:
               - secretRef:
                   name: vanilla-secret
