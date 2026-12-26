@@ -10,6 +10,7 @@ spec:
   # renovate: datasource=docker depName=ghcr.io/sedaprotocol/cnpg-timescaledb
   imageName: ghcr.io/sedaprotocol/cnpg-timescaledb:18-ts2.26.4-20260915-00583e2@sha256:b8ab2540cc9aa2b9b12cb5833444049bb468bc10036c44e2adda2d73c0fd9f55
   primaryUpdateStrategy: unsupervised
+  priorityClassName: database-critical
   storage:
     size: 50Gi
     storageClass: ceph-block

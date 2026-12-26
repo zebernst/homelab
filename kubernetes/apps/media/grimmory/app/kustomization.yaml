@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - externalsecret.yaml
+  - helmrelease.yaml
+  - vmprobe.yaml
+# This lives here because cluster-apps overwrites spec.patches.
+patches:
+  # APP is still booklore for the volume, so point the scaler at the renamed Deployment
+  - target:
+      kind: ScaledObject
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: grimmory-nfs-scaler
+      - op: replace
+        path: /spec/scaleTargetRef/name
+        value: grimmory

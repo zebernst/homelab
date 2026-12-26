@@ -49,6 +49,13 @@ spec:
               limits:
                 memory: 256Mi
         controllerPlugin:
+          # Workaround for https://github.com/ceph/ceph-csi/issues/6839: flattening the
+          # parent of a mounted, restored volume can zero its data, and the default of 4
+          # does that on the volume's first snapshot. Drop this once on a release with
+          # the DisableRBDFlatten feature gate (3.17.1 doesn't have it).
+          containerExtraArgs:
+            csi-rbdplugin:
+              - "--rbdsoftmaxclonedepth=8"
           resources: &controllerResources
             plugin:
               requests:

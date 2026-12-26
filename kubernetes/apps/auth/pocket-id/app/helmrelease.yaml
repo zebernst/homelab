@@ -89,7 +89,7 @@ spec:
               capabilities: { drop: ["ALL"] }
 
     defaultPodOptions:
-      priorityClassName: internal-only
+      priorityClassName: external-facing
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

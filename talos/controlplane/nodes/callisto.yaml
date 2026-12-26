@@ -1,0 +1,30 @@
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: callisto.k8s.internal
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.serial == "50026B7283636BA1"
+---
+# io
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb0
+addresses:
+  - address: 169.254.255.12/32
+routes:
+  - destination: 169.254.255.10/32
+    metric: 2048
+---
+# ganymede
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb1
+addresses:
+  - address: 169.254.255.12/32
+routes:
+  - destination: 169.254.255.11/32
+    metric: 2048

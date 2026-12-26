@@ -1,0 +1,16 @@
+---
+machine:
+  type: worker
+  ca:
+    crt: op://Secrets/talos/MACHINE_CA_CRT
+---
+# This document wants PEM. 1Password stores it base64-encoded, and !!binary decodes it.
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+acceptedCAs:
+  - !!binary op://Secrets/talos/CLUSTER_CA_CRT
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  topology.kubernetes.io/zone: w

@@ -11,7 +11,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
-    - ../../../../../components/volsync
+    - ../../../../../components/mc-backup
   dependsOn:
     - name: bluemap
       namespace: games

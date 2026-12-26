@@ -30,14 +30,14 @@ spec:
               PUID: "1568"
               PGID: "65568"
               FLASK_PORT: &port 8084
-              LIBRARY_URL: "https://booklore.zebernst.dev"
+              LIBRARY_URL: "https://grimmory.zebernst.dev"
               # Everyone's downloads land in their own folder, outside Grimmory.
               BOOKS_OUTPUT_MODE: folder
               INGEST_DIR: "/media/downloads/shelfmark/{User}"
               HARDLINK_TORRENTS: "true"
               HARDLINK_TORRENTS_AUDIOBOOK: "true"
               # Only these users' downloads move on into Grimmory's bookdrop for review.
-              # booklore's relink CronJob dedupes the copy Grimmory makes on import.
+              # grimmory's relink CronJob dedupes the copy Grimmory makes on import.
               CUSTOM_SCRIPT: /scripts/to-bookdrop.py
               CUSTOM_SCRIPT_JSON_PAYLOAD: "true"
               BOOKDROP_USERS: zebernst

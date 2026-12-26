@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 ---
-# MariaDB only serves booklore (media). Replaces the chart's allow-all NetworkPolicy.
+# MariaDB only serves grimmory (media). Replaces the chart's allow-all NetworkPolicy.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
