@@ -28,8 +28,11 @@ spec:
               args:
                 evictFailedBarePods: true
                 evictLocalStoragePods: true
-                evictSystemCriticalPods: true
                 nodeFit: true
+                # Never evict pods at or above this class. Setting evictSystemCriticalPods
+                # to true makes the descheduler ignore this threshold.
+                priorityThreshold:
+                  name: external-facing
             - name: RemoveFailedPods
               args:
                 reasons:
