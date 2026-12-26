@@ -6,7 +6,7 @@ resources:
   - externalsecret.yaml
   - helmrelease.yaml
   - vmprobe.yaml
-# These live here because cluster-apps overwrites spec.patches.
+# This lives here because cluster-apps overwrites spec.patches.
 patches:
   # APP is still booklore for the volume, so point the scaler at the renamed Deployment
   - target:
@@ -18,15 +18,3 @@ patches:
       - op: replace
         path: /spec/scaleTargetRef/name
         value: grimmory
-  # Keep the config volume and its backups when Flux prunes the old booklore Kustomization
-  - target:
-      kind: PersistentVolumeClaim|ReplicationSource|ReplicationDestination
-    patch: &keep |-
-      - op: add
-        path: /metadata/annotations
-        value:
-          kustomize.toolkit.fluxcd.io/prune: disabled
-  - target:
-      kind: ExternalSecret
-      name: .*-restic
-    patch: *keep
