@@ -8,6 +8,13 @@
       matchPackageNames: ["/plex/"],
     },
     {
+      description: ["Instagram bridge tags have an ig- prefix"],
+      matchDatasources: ["docker"],
+      versioning: "regex:^ig-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      matchPackageNames: ["dock.mau.dev/mautrix/meta"],
+      matchCurrentValue: "/^ig-/",
+    },
+    {
       description: ["Custom schedule for frequently updated container digests"],
       matchDatasources: ["docker"],
       matchPackageNames: ["/postgresql/", "/postgis/"],
