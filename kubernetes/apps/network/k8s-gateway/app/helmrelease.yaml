@@ -16,6 +16,10 @@ spec:
         namespace: flux-system
 
   values:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 96Mi
     fullnameOverride: coredns-gateway
     domain: jptr.zebernst.dev
     watchedResources:

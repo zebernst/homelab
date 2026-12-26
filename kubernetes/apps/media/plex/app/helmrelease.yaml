@@ -52,7 +52,7 @@ spec:
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
-                cpu: 100m
+                cpu: 1100m
                 memory: 8Gi
               limits:
                 gpu.intel.com/i915: 1

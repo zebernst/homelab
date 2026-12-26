@@ -25,6 +25,19 @@ spec:
     name: keda
 
   values:
+    resources:
+      operator:
+        requests:
+          cpu: 10m
+          memory: 256Mi
+      metricServer:
+        requests:
+          cpu: 50m
+          memory: 144Mi
+      webhooks:
+        requests:
+          cpu: 10m
+          memory: 64Mi
     enableServiceLinks: false
     prometheus:
       operator:

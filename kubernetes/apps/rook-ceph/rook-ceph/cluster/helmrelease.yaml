@@ -75,15 +75,22 @@ spec:
           - name: rook
             enabled: false
       resources:
+        crashcollector:
+          requests:
+            cpu: 10m
+        logcollector:
+          requests:
+            cpu: 10m
+            memory: 32Mi
         mgr:
           requests:
-            cpu: 500m
+            cpu: 250m
             memory: 4Gi
           limits:
             memory: 4Gi
         mon:
           requests:
-            cpu: 1000m
+            cpu: 250m
             memory: 3Gi
           limits:
             memory: 3Gi
@@ -156,7 +163,7 @@ spec:
             activeStandby: true
             resources:
               requests:
-                cpu: 1000m
+                cpu: 250m
                 memory: 4Gi
               limits:
                 memory: 4Gi
@@ -199,7 +206,7 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 1Gi
+              memory: 576Mi
             limits:
               memory: 2Gi
           instances: 2

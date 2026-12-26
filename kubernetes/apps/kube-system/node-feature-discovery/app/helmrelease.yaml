@@ -20,6 +20,16 @@ spec:
     crds: CreateReplace
 
   values:
+    master:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 80Mi
+    gc:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
     worker:
       config:
         core:

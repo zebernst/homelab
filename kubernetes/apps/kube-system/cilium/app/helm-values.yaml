@@ -27,6 +27,10 @@ enableIPv4BIGTCP: true
 endpointRoutes:
   enabled: true
 envoy:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 448Mi
   rollOutPods: true
   prometheus:
     serviceMonitor:
@@ -58,8 +62,8 @@ operator:
   rollOutPods: true
   resources:
     requests:
-      cpu: 100m
-      memory: 128Mi
+      cpu: 25m
+      memory: 256Mi
     limits:
       memory: 512Mi
   prometheus:
@@ -74,6 +78,10 @@ prometheus:
     enabled: true
     trustCRDsExist: true
 rollOutCiliumPods: true
+resources:
+  requests:
+    cpu: 450m
+    memory: 1Gi
 routingMode: native
 updateStrategy:
   rollingUpdate:

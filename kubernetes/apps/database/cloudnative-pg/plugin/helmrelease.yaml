@@ -16,6 +16,10 @@ spec:
         namespace: flux-system
 
   values:
+    resources:
+      requests:
+        cpu: 30m
+        memory: 96Mi
     priorityClassName: database-critical
     crds:
       create: true

@@ -80,7 +80,8 @@ spec:
                   name: rxresume-secret
             resources:
               requests:
-                cpu: 10m
+                cpu: 50m
+                memory: 480Mi
               limits:
                 cpu: 3000m
                 memory: 600Mi

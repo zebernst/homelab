@@ -16,6 +16,10 @@ spec:
         namespace: flux-system
 
   values:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
     priorityClassName: control-plane-critical
     args:
       - --kubelet-insecure-tls

@@ -20,6 +20,10 @@ spec:
       name: kubelet-csr-approver-helm-values
 
   values:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
     metrics:
       enable: true
       serviceMonitor:

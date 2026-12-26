@@ -20,6 +20,10 @@ spec:
     crds: CreateReplace
 
   values:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
     priorityClassName: network-critical
     fullnameOverride: *app
     provider:

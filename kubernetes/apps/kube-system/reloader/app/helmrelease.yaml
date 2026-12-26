@@ -18,6 +18,11 @@ spec:
   values:
     fullnameOverride: reloader
     reloader:
+      deployment:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 176Mi
       readOnlyRootFileSystem: true
       podMonitor:
         enabled: true

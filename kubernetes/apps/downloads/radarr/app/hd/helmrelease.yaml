@@ -60,6 +60,7 @@ spec:
             resources:
               requests:
                 cpu: 100m
+                memory: 640Mi
               limits:
                 memory: 2Gi
 

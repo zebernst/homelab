@@ -19,6 +19,10 @@ spec:
       namespace: kube-system
 
   values:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 176Mi
     manageCRDs: true
     priorityClassName: storage-critical
     metrics:

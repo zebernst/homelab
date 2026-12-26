@@ -35,8 +35,8 @@ spec:
               readiness: *probe
             resources:
               requests:
-                cpu: 10m
-                memory: 1Gi
+                cpu: 25m
+                memory: 320Mi
               limits:
                 memory: 1Gi
             securityContext:

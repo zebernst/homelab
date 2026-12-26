@@ -16,6 +16,10 @@ spec:
         namespace: flux-system
 
   values:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 1280Mi
     ollama:
       enabled: false
     pipelines:

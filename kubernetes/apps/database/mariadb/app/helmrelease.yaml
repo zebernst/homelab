@@ -22,12 +22,22 @@ spec:
       enabled: true
       auth:
         existingSecret: mariadb-metrics
-      resourcesPreset: small
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
       serviceMonitor:
         enabled: true
     primary:
       priorityClassName: database-critical
-      resourcesPreset: small
+      resources:
+        requests:
+          cpu: 75m
+          memory: 512Mi
+        limits:
+          memory: 768Mi
       persistence:
         enabled: true
         existingClaim: *app

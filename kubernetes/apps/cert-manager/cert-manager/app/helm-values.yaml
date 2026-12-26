@@ -6,6 +6,20 @@ crds:
 extraArgs:
   - --enable-gateway-api
 replicaCount: 1
+resources:
+  requests:
+    cpu: 10m
+    memory: 96Mi
+cainjector:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 48Mi
 dns01RecursiveNameservers: https://1.1.1.1:443/dns-query,https://1.0.0.1:443/dns-query
 dns01RecursiveNameserversOnly: true
 prometheus:

@@ -22,8 +22,8 @@ spec:
       shared_buffers: 128MB
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
+      cpu: 500m
+      memory: 384Mi
     limits:
       memory: 1Gi
   plugins:

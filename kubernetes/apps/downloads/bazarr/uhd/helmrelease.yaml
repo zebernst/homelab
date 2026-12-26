@@ -45,7 +45,8 @@ spec:
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
-                cpu: 10m
+                cpu: 50m
+                memory: 256Mi
               limits:
                 memory: 1Gi
           subcleaner:
@@ -60,6 +61,7 @@ spec:
             resources:
               requests:
                 cpu: 10m
+                memory: 48Mi
               limits:
                 memory: 128Mi
             securityContext: *securityContext

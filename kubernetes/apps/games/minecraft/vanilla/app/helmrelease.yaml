@@ -81,7 +81,7 @@ spec:
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
-                cpu: 1
+                cpu: 500m
                 memory: *max-memory
           mc-monitor:
             image:

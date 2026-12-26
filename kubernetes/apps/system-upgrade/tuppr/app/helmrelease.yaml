@@ -29,4 +29,8 @@ spec:
     crds: CreateReplace
 
   values:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 224Mi
     replicaCount: 2

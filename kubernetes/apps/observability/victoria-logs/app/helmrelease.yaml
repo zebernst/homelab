@@ -27,6 +27,10 @@ spec:
   values:
     fullnameOverride: victoria-logs
     server:
+      resources:
+        requests:
+          cpu: 125m
+          memory: 1920Mi
       persistentVolume:
         enabled: true
         storageClassName: ceph-block

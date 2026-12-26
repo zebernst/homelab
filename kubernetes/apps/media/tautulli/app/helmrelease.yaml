@@ -49,6 +49,7 @@ spec:
             resources:
               requests:
                 cpu: 10m
+                memory: 832Mi
               limits:
                 memory: 1Gi
     defaultPodOptions:

@@ -318,8 +318,8 @@ spec:
           promscrape.streamParse: "true"
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 1000m
+            memory: 832Mi
           limits:
             memory: 1Gi
 
@@ -351,7 +351,7 @@ spec:
           memory.allowedPercent: "80"
         resources:
           requests:
-            cpu: 100m
+            cpu: 900m
             memory: 6Gi
           limits:
             memory: 6Gi
@@ -398,6 +398,10 @@ spec:
                   targetLabel: kubernetes_node
 
     kube-state-metrics:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 320Mi
       fullnameOverride: kube-state-metrics
       customLabels:
         observability.homelab.zebernst.dev/canonical-labels: "false"

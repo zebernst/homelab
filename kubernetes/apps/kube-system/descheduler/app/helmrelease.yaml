@@ -16,6 +16,10 @@ spec:
         namespace: flux-system
 
   values:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 96Mi
     replicas: 2
     kind: Deployment
     priorityClassName: control-plane-critical

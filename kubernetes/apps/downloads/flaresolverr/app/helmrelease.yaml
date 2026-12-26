@@ -26,7 +26,7 @@ spec:
             resources:
               requests:
                 cpu: 15m
-                memory: 150Mi
+                memory: 448Mi
     defaultPodOptions:
       priorityClassName: background
     service:

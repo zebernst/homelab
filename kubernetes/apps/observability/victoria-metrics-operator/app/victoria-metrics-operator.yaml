@@ -27,6 +27,10 @@ spec:
   upgrade:
     crds: CreateReplace
   values:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 192Mi
     crds:
       plain: true
       cleanup:

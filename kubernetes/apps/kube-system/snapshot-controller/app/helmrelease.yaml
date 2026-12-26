@@ -21,6 +21,10 @@ spec:
 
   values:
     controller:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 80Mi
       priorityClassName: storage-critical
       serviceMonitor:
         create: true
