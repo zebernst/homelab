@@ -4,12 +4,14 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: flux-instance
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   interval: 30m
   chart:
     spec:
       chart: flux-instance
-      version: 0.44.0
+      version: 0.64.1
       sourceRef:
         kind: HelmRepository
         name: controlplaneio

@@ -1,0 +1,24 @@
+---
+# Radar (auth.mode=oidc) impersonates each signed-in Pocket ID user, so access
+# comes from bindings on their identity. Usernames and groups arrive prefixed
+# "pocket-id:" (auth.oidc.usernamePrefix / groupsPrefix), so an IdP group can
+# never collide with system:* groups.
+#
+# Group-level access lives here; per-person bindings (pocket-id:<username>
+# alongside the tailnet login) live in kube-system/cluster-users.
+# Users with neither get a "No Namespace Access" page.
+#
+# Check a user's access:
+#   kubectl auth can-i --list --as=pocket-id:<username> --as-group=pocket-id:admins
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: radar-pocket-id-admins
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: pocket-id:admins

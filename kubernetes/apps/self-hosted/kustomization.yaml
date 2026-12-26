@@ -7,7 +7,9 @@ components:
   - ../../components/common
 resources:
   - atuin/ks.yaml
+  - baserow/ks.yaml
   - dawarich/ks.yaml
+  - esphome/ks.yaml
   - glance/ks.yaml
   - hajimari/ks.yaml
   - it-tools/ks.yaml
@@ -17,3 +19,4 @@ resources:
   - paperless/ks.yaml
   - rxresume/ks.yaml
   - unwrapped/ks.yaml
+  - wishlist/ks.yaml

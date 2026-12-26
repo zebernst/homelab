@@ -1,0 +1,22 @@
+---
+# Per-person access, one binding per human. A person reaches the API under a
+# different username depending on how they come in; RBAC can't alias names, so
+# each binding lists every one of them:
+#   - Tailscale API server proxy (tailscale-operator, auth mode): tailnet login
+#   - Radar (OIDC via Pocket ID): "pocket-id:" + Pocket ID username
+# The Talos admin kubeconfig (system:masters) stays as break-glass.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: zebernst
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: zebernst@gmail.com
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: pocket-id:zebernst

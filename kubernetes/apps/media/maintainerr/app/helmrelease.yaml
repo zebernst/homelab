@@ -19,8 +19,8 @@ spec:
         containers:
           maintainerr:
             image:
-              repository: ghcr.io/jorenn92/maintainerr
-              tag: 2.19.0
+              repository: ghcr.io/maintainerr/maintainerr
+              tag: 3.33.0@sha256:124b53cfec9c17dae03a69243b0a2e7b6de740150112b5210b784ce8fa0a2852
             probes:
               liveness:
                 enabled: true
@@ -53,19 +53,6 @@ spec:
         ports:
           http:
             port: 6246
-    ingress:
-      tailscale:
-        className: tailscale
-        hosts:
-          - host: &tsHost "{{ .Release.Name }}.kite-harmonic.ts.net"
-            paths:
-              - path: /
-                service:
-                  identifier: *app
-                  port: http
-        tls:
-          - hosts:
-              - *tsHost
     route:
       canonical:
         annotations:

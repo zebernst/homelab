@@ -38,18 +38,13 @@ spec:
     annotations:
       tailscale.com/hostname: cilium-gateway
   listeners:
-    - name: https
-      protocol: HTTPS
-      port: 443
-      hostname: "*.zebernst.dev"
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.jptr.zebernst.dev"
       allowedRoutes:
         namespaces:
-          from: All
-      tls:
-        certificateRefs:
-          - kind: Secret
-            name: zebernst-dev-tls
-            namespace: cert-manager
+          from: Same
     - name: https-canon
       protocol: HTTPS
       port: 443

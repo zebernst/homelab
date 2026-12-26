@@ -6,10 +6,11 @@ metadata:
   name: cilium
 spec:
   interval: 30m
+  timeout: 15m
   chart:
     spec:
       chart: cilium
-      version: 1.19.6
+      version: 1.20.5
       sourceRef:
         kind: HelmRepository
         name: cilium
@@ -53,11 +54,6 @@ spec:
       ui:
         enabled: true
         rollOutPods: true
-        ingress:
-          className: tailscale
-          hosts: [&host "{{ .Release.Name }}.kite-harmonic.ts.net"]
-          tls:
-            - hosts: [*host]
     operator:
       prometheus:
         enabled: true

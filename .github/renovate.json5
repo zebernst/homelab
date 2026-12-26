@@ -30,7 +30,9 @@
     'github>zebernst/homelab//.github/renovate/labels.json5',
     'github>zebernst/homelab//.github/renovate/packageRules.json5',
   ],
-  dependencyDashboardTitle: 'Renovate Dashboard 🤖',
+  dependencyDashboard: {
+    title: 'Renovate Dashboard 🤖',
+  },
   suppressNotifications: [
     'prEditedNotification',
     'prIgnoreNotification',
@@ -52,9 +54,9 @@
   kubernetes: {
     managerFilePatterns: [
       '/(^|/)kubernetes/.+\\.ya?ml$/',
-      // Talos machineconfig contains apiVersion/kind (KubeSchedulerConfiguration),
-      // so the kubernetes manager extracts its image: lines (kubelet, kube-*)
-      // without needing renovate annotations.
+      // Talos machineconfig is made of apiVersion/kind documents, so the kubernetes
+      // manager extracts its image: lines (kubelet, kube-*) without needing
+      // renovate annotations.
       '/(^|/)talos/.+\\.ya?ml(?:\\.j2)?$/',
     ],
   },

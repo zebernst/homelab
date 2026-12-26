@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Dedicated namespace: Radar's ServiceAccount can impersonate any user, so keep
+# it away from other workloads (and their exec/secret access).
+namespace: radar
+components:
+  - ../../components/common
+resources:
+  - radar/ks.yaml

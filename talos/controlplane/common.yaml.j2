@@ -1,0 +1,195 @@
+---
+machine:
+  type: controlplane
+  ca:
+    crt: op://Secrets/talos/MACHINE_CA_CRT
+    key: op://Secrets/talos/MACHINE_CA_KEY
+cluster:
+  # The etcd documents only exist from Talos v1.15.
+  etcd:
+    advertisedSubnets: ["192.168.10.0/24"]
+    ca:
+      crt: op://Secrets/talos/CLUSTER_ETCD_CA_CRT
+      key: op://Secrets/talos/CLUSTER_ETCD_CA_KEY
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+---
+# Selected by driver, because the BIOS settings can change the interface names.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: lan%d
+selector:
+  match: link.driver == "igc" && glob("58:47:ca:7a:*", mac(link.permanent_addr))
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links: [lan0, lan1]
+bondMode: 802.3ad
+xmitHashPolicy: layer3+4
+lacpRate: fast
+miimon: 1000
+updelay: 0
+downdelay: 0
+mtu: 9000
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+clientIdentifier: none # Keeps the DHCP requests, and so the leases, as they were
+---
+# Thunderbolt ring between the control planes. Interface names and MACs change on every boot.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: tb0
+selector:
+  match: link.bus_path == "0-1.0"
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb0
+mtu: 65520
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: tb1
+selector:
+  match: link.bus_path == "1-1.0"
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: tb1
+mtu: 65520
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  # Without a matching NoSchedule taint, workloads can run on the control plane.
+  node-role.kubernetes.io/control-plane: ""
+  topology.kubernetes.io/zone: m
+---
+apiVersion: v1alpha1
+kind: SysfsConfig
+params:
+  devices.system.cpu.intel_pstate.hwp_dynamic_boost: "0"
+  # The i9-12900H has 20 threads, and each one has its own setting.
+  {% for cpu in range(20) %}
+  devices.system.cpu.cpufreq.policy{{ cpu }}.energy_performance_preference: balance_power
+  {% endfor %}
+---
+# The Kubernetes PKI documents want PEM. 1Password stores it base64-encoded, and !!binary decodes it.
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+issuingCA:
+  cert: !!binary op://Secrets/talos/CLUSTER_CA_CRT
+  key: !!binary op://Secrets/talos/CLUSTER_CA_KEY
+---
+apiVersion: v1alpha1
+kind: KubeAggregatorCAConfig
+issuingCA:
+  cert: !!binary op://Secrets/talos/CLUSTER_AGGREGATOR_CA_CRT
+  key: !!binary op://Secrets/talos/CLUSTER_AGGREGATOR_CA_KEY
+---
+apiVersion: v1alpha1
+kind: KubeServiceAccountConfig
+issuer:
+  privateKey: !!binary op://Secrets/talos/CLUSTER_SERVICE_ACCOUNT_KEY
+  issuerURL: https://k8s.internal:6443
+---
+# Existing Secrets are stored under the name key2. Renaming it makes them unreadable.
+apiVersion: v1alpha1
+kind: KubeEtcdEncryptionConfig
+config:
+  resources:
+    - resources: ["secrets"]
+      providers:
+        - secretbox:
+            keys:
+              - name: key2
+                secret: op://Secrets/talos/CLUSTER_SECRETBOX_ENCRYPTION_SECRET
+        - identity: {}
+---
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles: ["os:admin", "os:etcd:backup"]
+allowedKubernetesNamespaces: ["actions-runner-system", "system-upgrade", "kube-system"]
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+image: registry.k8s.io/kube-apiserver:v1.36.3
+extraArgs:
+  enable-aggregator-routing: "true"
+certExtraSANs: ["k8s.internal"]
+startupProbes: false # The probes need anonymous access to the health endpoints
+---
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+  anonymous:
+    enabled: false
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: node
+type: Node
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: rbac
+type: RBAC
+---
+apiVersion: v1alpha1
+kind: KubeAuditPolicyConfig
+configuration:
+  apiVersion: audit.k8s.io/v1
+  kind: Policy
+  rules:
+    - level: Metadata
+---
+apiVersion: v1alpha1
+kind: KubeControllerManagerConfig
+image: registry.k8s.io/kube-controller-manager:v1.36.3
+extraArgs:
+  bind-address: 0.0.0.0
+---
+apiVersion: v1alpha1
+kind: KubeSchedulerConfig
+image: registry.k8s.io/kube-scheduler:v1.36.3
+extraArgs:
+  bind-address: 0.0.0.0
+config:
+  profiles:
+    - schedulerName: default-scheduler
+      plugins:
+        score:
+          disabled:
+            - name: ImageLocality
+      pluginConfig:
+        - name: PodTopologySpread
+          args:
+            defaultingType: List
+            defaultConstraints:
+              - maxSkew: 1
+                topologyKey: kubernetes.io/hostname
+                whenUnsatisfiable: ScheduleAnyway
+---
+apiVersion: v1alpha1
+kind: KubeCoreDNSConfig
+enabled: false
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+image: registry.k8s.io/kube-proxy:v1.36.3
+---
+apiVersion: v1alpha1
+kind: KubeExternalManifestConfig
+name: gateway-api
+url: # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
+  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/experimental-install.yaml
+---
+apiVersion: v1alpha1
+kind: KubeExternalManifestConfig
+name: prometheus-operator-crds
+url: # renovate: datasource=github-releases depName=prometheus-operator/prometheus-operator
+  https://github.com/prometheus-operator/prometheus-operator/releases/download/v0.92.1/stripped-down-crds.yaml

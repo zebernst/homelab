@@ -28,7 +28,11 @@ spec:
               args:
                 evictFailedBarePods: true
                 evictLocalStoragePods: true
-                evictSystemCriticalPods: true
+                nodeFit: true
+                # Never evict pods at or above this class. Setting evictSystemCriticalPods
+                # to true makes the descheduler ignore this threshold.
+                priorityThreshold:
+                  name: external-facing
             - name: RemoveFailedPods
               args:
                 reasons:
@@ -51,12 +55,12 @@ spec:
             - name: LowNodeUtilization
               args:
                 thresholds:
-                  cpu: 20
-                  memory: 20
-                  pods: 15
+                  cpu: 30
+                  memory: 30
+                  pods: 30
                 targetThresholds:
-                  cpu: 50
-                  memory: 50
+                  cpu: 65
+                  memory: 70
                   pods: 70
             - name: RemoveDuplicates
             - name: RemovePodsHavingTooManyRestarts

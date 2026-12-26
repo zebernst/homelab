@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+# Radar's ServiceAccount can impersonate any user. Its only way in is the
+# tailscale Gateway; the chart's own networkPolicy can't express that identity.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: radar
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: radar
+  ingress:
+    # tailscale Gateway (Cilium Envoy): browsers, MCP clients and Gatus
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "9280"
+              protocol: TCP
+    # vmagent scraping /metrics
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: "9280"
+              protocol: TCP
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "9280"
+              protocol: TCP
+    # kubelet probes
+    - fromEntities:
+        - host
+    # hubble-relay replies to Radar's Live Traffic connection. Hubble showed
+    # its SYN-ACKs dropped as new ingress (same conntrack miss as CoreDNS below).
+    # Allowing this beats rbac.portForward, Radar's fallback.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: hubble-relay
+    # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
+    # CoreDNS pod on another node and treats them as new ingress, which this
+    # policy would drop.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns

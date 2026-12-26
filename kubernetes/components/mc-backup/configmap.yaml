@@ -1,0 +1,40 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "${APP}-backup"
+data:
+  # Flux substitutes braced variables, so only use unbraced ones in the script.
+  backup.sh: |
+    #!/bin/bash
+    set -euo pipefail
+
+    # Only clears locks left by dead processes
+    restic unlock
+
+    if mc-monitor status --host "$SERVER_HOST" --port "$SERVER_PORT"; then
+      # On any failure from here on, turn saving back on before exiting
+      trap 'rcon-cli save-on' EXIT
+      rcon-cli save-off
+      rcon-cli save-all flush
+    else
+      echo "Server is asleep or starting, backing up without pausing saves"
+    fi
+
+    # Host and relative path match VolSync's snapshots, so its restores and the
+    # existing history keep working
+    status=0
+    (cd /data && restic backup --host volsync --exclude lost+found .) || status=$?
+
+    if [[ -n "$(trap -p EXIT)" ]]; then
+      rcon-cli save-on
+      trap - EXIT
+    fi
+
+    # 3 means a snapshot was saved but some files vanished while being read,
+    # which is normal for logs on a running server
+    if [[ "$status" -ne 0 && "$status" -ne 3 ]]; then
+      exit "$status"
+    fi
+
+    restic forget --host volsync --keep-hourly 24 --keep-daily 7 --prune

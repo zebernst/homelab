@@ -1,0 +1,18 @@
+---
+# Talos Image Factory definition for europa (AMD CPU, NVIDIA GPU).
+customization:
+  extraKernelArgs:
+    - apparmor=0              # Less security, faster puter
+    - init_on_free=0          # Less security, faster puter
+    - iommu=pt                # PCI Passthrough
+    - security=none           # Less security, faster puter
+    - talos.auditd.disabled=1 # Less security, faster puter
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/amd-ucode
+      - siderolabs/amdgpu
+      - siderolabs/iscsi-tools
+      - siderolabs/nvidia-container-toolkit-production
+      - siderolabs/nvidia-open-gpu-kernel-modules-production
+      - siderolabs/thunderbolt
+      - siderolabs/uinput

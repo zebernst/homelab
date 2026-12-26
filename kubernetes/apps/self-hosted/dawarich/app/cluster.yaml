@@ -6,6 +6,7 @@ metadata:
   name: dawarich-db
 spec:
   instances: 1
+  enablePDB: false # single instance: a PDB would only block node drains
   imageName: ghcr.io/cloudnative-pg/postgis:17-3.5
   primaryUpdateStrategy: unsupervised
   storage:
@@ -24,5 +25,11 @@ spec:
       memory: 256Mi
     limits:
       memory: 1Gi
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: dawarich-db-backup
+        serverName: dawarich-db-v1
   monitoring:
     enablePodMonitor: true

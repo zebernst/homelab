@@ -20,10 +20,12 @@ spec:
         containers:
           tinyauth:
             image:
-              repository: ghcr.io/steveiliop56/tinyauth
-              tag: v5
+              repository: ghcr.io/tinyauthapp/tinyauth
+              tag: v5.2.0@sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5
             env:
-              TINYAUTH_APPS_ID_IP_BYPASS: "0.0.0.0/0"
+              # Kubernetes label provider only reads Ingress, not HTTPRoute
+              TINYAUTH_LABELPROVIDER: none
+              TINYAUTH_APPS_ID_PATH_ALLOW: ".*"
               TINYAUTH_APPS_AUTH_PATH_ALLOW: "^/api/auth"
             envFrom:
               - secretRef:

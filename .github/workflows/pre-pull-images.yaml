@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Get Changed Files
         id: changed-files
-        uses: bjw-s-labs/action-changed-files@v0.6.0
+        uses: bjw-s-labs/action-changed-files@v0.7.0
         with:
           patterns: kubernetes/**/*
 
@@ -56,7 +56,7 @@ jobs:
           path: default
 
       - name: Gather Images
-        uses: docker://ghcr.io/home-operations/flate:0.4.10
+        uses: docker://ghcr.io/home-operations/flate:0.6.5
         with:
           args: >-
             diff images

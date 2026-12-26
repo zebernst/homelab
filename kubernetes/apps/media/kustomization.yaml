@@ -7,8 +7,8 @@ components:
   - ../../components/common
 resources:
   - agregarr/ks.yaml
-  - booklore/ks.yaml
   - capacitarr/ks.yaml
+  - grimmory/ks.yaml
   - maintainerr/ks.yaml
   - seerr/ks.yaml
   - plex/ks.yaml
@@ -16,4 +16,5 @@ resources:
   - stash/ks.yaml
   - steam/ks.yaml
   - tautulli/ks.yaml
+  - tracearr/ks.yaml
   - wizarr/ks.yaml

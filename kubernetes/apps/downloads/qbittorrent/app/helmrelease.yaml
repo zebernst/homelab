@@ -75,7 +75,7 @@ spec:
         controller: *app
         type: LoadBalancer
         annotations:
-          lbipam.cilium.io/ips: 192.168.20.14, ::ffff:c0a8:140e
+          lbipam.cilium.io/ips: 192.168.20.14
         ports:
           bittorrent-tcp:
             port: *bittorrentPort
@@ -91,14 +91,10 @@ spec:
           qbittorrent:
             qbittorrent:
               - path: /scripts
-      downloads:
+      # Whole share on one mount: hard links fail across separate subPath mounts.
+      media:
         type: nfs
         server: nas.internal
         path: /volume1/media
-        advancedMounts:
-          qbittorrent:
-            qbittorrent:
-              - path: /media/downloads/qbittorrent
-                subPath: downloads/qbittorrent
-              - path: /media/books/inbox
-                subPath: books/inbox
+        globalMounts:
+          - path: /media

@@ -16,7 +16,7 @@ releases:
   - name: cilium
     namespace: kube-system
     chart: cilium/cilium
-    version: 1.19.6
+    version: 1.20.5
     values: ["../apps/kube-system/cilium/app/helm-values.yaml"]
     hooks:
       - events: ["postsync"]
@@ -46,28 +46,28 @@ releases:
   - name: cert-manager
     namespace: cert-manager
     chart: jetstack/cert-manager
-    version: v1.21.0
+    version: v1.21.3
     values: ["../apps/cert-manager/cert-manager/app/helm-values.yaml"]
     needs: ["kube-system/spegel"]
 
   - name: external-secrets
     namespace: external-secrets
     chart: oci://ghcr.io/external-secrets/charts/external-secrets
-    version: 2.8.0
+    version: 2.15.0
     values: ["../apps/external-secrets/external-secrets/app/helm-values.yaml"]
     needs: ["cert-manager/cert-manager"]
 
   - name: flux-operator
     namespace: flux-system
     chart: oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator
-    version: 0.44.0
+    version: 0.64.1
     values: ["../apps/flux-system/flux-operator/app/helm-values.yaml"]
     needs: ["external-secrets/external-secrets"]
 
   - name: flux-instance
     namespace: flux-system
     chart: oci://ghcr.io/controlplaneio-fluxcd/charts/flux-instance
-    version: 0.44.0
+    version: 0.64.1
     values: ["../apps/flux-system/flux-operator/instance/helm-values.yaml"]
     needs: ["flux-system/flux-operator"]
     wait: false

@@ -49,7 +49,7 @@ The following environment variables are automatically set via mise:
 - `TALOSCONFIG`: Points to talos/talosconfig
 - `MINIJINJA_CONFIG_FILE`: Points to .minijinja.toml
 
-Version information is loaded from `kubernetes/apps/system-upgrade/versions.env`
+Talos and Kubernetes upgrades are declarative, handled by **tuppr**: the target versions live in `kubernetes/apps/system-upgrade/tuppr/upgrades/{talos,kubernetes}.yaml`, and Renovate bumps them. To upgrade, change the version there rather than running the `talos:upgrade-*` tasks by hand. `task talos:upgrade-k8s` reads its target version from that same `kubernetes.yaml`.
 
 ## Common Development Tasks
 
@@ -112,6 +112,39 @@ task volsync:state-resume
 task volsync:unlock
 ```
 
+### Validation
+
+CI (`.github/workflows/flux-check.yaml`) renders and diffs manifests with [flate](https://github.com/home-operations/flate) (installed via mise). Run the same check locally before pushing:
+
+```bash
+flate test helmrelease --path ./kubernetes --allow-missing-kinds Secret
+flate test kustomization --path ./kubernetes --allow-missing-kinds Secret
+```
+
+`hk` runs the pre-commit hooks (`hk.pkl`). The only hook keeps Fission package literals in sync with their source (see below).
+
+### OpenTofu (cloud resources)
+
+Stacks live in `tofu/<stack>/` (`b2`, `cloudflare`, `hetzner`), with shared modules in `tofu/modules/`. Tasks wrap `fnox exec`, which injects the secrets, so run tofu through them and not directly:
+
+```bash
+task tofu:plan STACK=cloudflare
+task tofu:apply STACK=cloudflare
+task tofu:validate STACK=cloudflare
+```
+
+### Fission functions
+
+Python functions live in `kubernetes/apps/fission/functions/<name>/` (`main.py` + `pyproject.toml`). Each `package.yaml` embeds the source as a zipped literal, so editing the `.py` file means regenerating that literal. The pre-commit hook does this automatically. To do it by hand:
+
+```bash
+task fission:new-function NAME=<name>   # scaffold
+task fission:check NAME=<name>          # is the literal stale?
+task fission:sync NAME=<name>           # update literal + rebuild on cluster
+```
+
+Builder and runtime images are in `containers/`, built by `container-build.yaml`.
+
 ## Architecture
 
 ### Directory Structure
@@ -120,18 +153,31 @@ task volsync:unlock
 kubernetes/
 ├── apps/           # Application deployments organized by namespace
 ├── bootstrap/      # Initial cluster bootstrap (helmfile + secrets)
-├── components/     # Reusable kustomize components (volsync, keda, common)
+├── components/     # Reusable kustomize components (volsync, cnpg-database, keda, vmrule, common)
 └── flux/           # Core Flux GitOps configuration
+tofu/               # OpenTofu stacks for cloud resources (Cloudflare, B2, Hetzner)
+containers/         # Custom container images (Fission builder/runtime)
+docs/runbooks/      # Operational runbooks for one-off procedures
 ```
+
+### Components and postBuild substitution
+
+Shared functionality is pulled into an app from its `ks.yaml`, through `spec.components` (e.g. `../../../../components/volsync`), and configured with `spec.postBuild.substitute`. Components read `${VAR:=default}` placeholders, so set only what differs from the defaults:
+- `volsync`: `APP` (required), `VOLSYNC_CAPACITY` (5Gi), `VOLSYNC_STORAGECLASS` (ceph-block), `VOLSYNC_PUID`/`VOLSYNC_PGID` (568), …
+- `cnpg-database`: `APP`, `CNPG_CLUSTER` (redspot), `OP_ITEM` (defaults to `APP`), `OP_USER`/`OP_PASS`
+
+Read the component's YAML for the full list before adding one to an app.
 
 ### Talos Configuration
 
 Talos machine configs are templated using Jinja2 (minijinja-cli) with 1Password secret injection:
-- Template: `talos/machineconfig.yaml.j2`
-- Node-specific patches: `talos/controlplane/<node>.yaml` and `talos/worker/<node>.yaml`
+- `talos/common.yaml.j2`: shared by every node. It uses Talos's one-document-per-setting format. The leading `version: v1alpha1` document holds only what has no document of its own yet
+- `talos/<machine-type>/common.yaml.j2`: shared by the control plane or the workers
+- `talos/<machine-type>/nodes/<node>.yaml`: one node. Not templated, so no secrets here
+- `task talos:apply-node` patches them on top of each other in that order. A document merges into the earlier one with the same `kind` and `name`
+- Never rename `key2` in `KubeEtcdEncryptionConfig`: every existing Secret in etcd is stored under that name
+- Image contents (system extensions, kernel args): `talos/schematics/<node>.yaml`, falling back to `talos/schematics/<machine-type>.yaml`. `task talos:apply-node` resolves the file to a factory.talos.dev schematic ID and passes it to `talos/common.yaml.j2` as `schematic`
 - Secrets referenced via `op://` format (1Password)
-
-The template uses `ENV.MACHINE_TYPE` to differentiate between controlplane and worker configs.
 
 ### GitOps with Flux
 
@@ -166,8 +212,8 @@ After bootstrap, Flux takes over and manages all subsequent deployments.
 ### Networking & Ingress
 
 Three ingress methods are used:
-- **internal**: Local network only, uses BGP-advertised VIPs with ExternalDNS for UniFi
-- **tailscale**: Private access via Tailscale, automatic MagicDNS
+- **lan**: Local network only, uses BGP-advertised VIPs with ExternalDNS for UniFi
+- **tailscale**: Private access via Tailscale (`*.jptr.zebernst.dev`)
 - **external**: Public access via Cloudflare Tunnel (cloudflared), with ExternalDNS managing CNAME records
 
 ### Storage
@@ -205,14 +251,14 @@ Useful kubectl plugins (via krew/aqua):
 
 Gatus runs as **two instances**, each with its own `gatus-sidecar`:
 - Public (`kubernetes/apps/observability/gatus/external/`, Release `gatus-external`) discovers the `external` Gateway only. Published at `status.zebernst.dev` (+ companion `gatus-ext.jptr.zebernst.dev`). Never lists private inventory.
-- Private (`kubernetes/apps/observability/gatus/private/`, Release `gatus`) discovers `internal` (→ `lan` after the rename) + `tailscale` Gateways plus opt-in cluster Services, plus buddy endpoints. Published only at `gatus.jptr.zebernst.dev` (tailnet).
+- Private (`kubernetes/apps/observability/gatus/private/`, Release `gatus`) discovers `lan` + `tailscale` Gateways plus opt-in cluster Services, plus buddy endpoints. Published only at `gatus.jptr.zebernst.dev` (tailnet).
 
-Gateway annotations supply shared probe defaults (`client`, `conditions`). Per-route `gatus.home-operations.com/endpoint` sets Gatus fields (`name`, `group`, `ui`, `path`, … — see [Gatus endpoints](https://github.com/TwiN/gatus#endpoints)). **Group by Kubernetes namespace** on both instances; exposure tier is implied by which instance discovered the route (no `public`/`internal`/`private` groups).
+Gateway annotations supply shared probe defaults (`client`, `conditions`). Per-route `gatus.home-operations.com/endpoint` sets Gatus fields (`name`, `group`, `ui`, `path`, … — see [Gatus endpoints](https://github.com/TwiN/gatus#endpoints)). **Group by Kubernetes namespace** on both instances; exposure tier is implied by which instance discovered the route (no `public`/`lan`/`private` groups).
 
 | Tier | Instance | Resource | Group | DNS resolver |
 |------|----------|----------|-------|--------------|
 | **Public** | `gatus-external` | HTTPRoute → `external` Gateway | `<namespace>` | `1.1.1.1` (inherited from Gateway) |
-| **Internal/LAN** | `gatus` | HTTPRoute → `internal`/`lan` Gateway | `<namespace>` | `kube-dns` (inherited from Gateway) |
+| **LAN** | `gatus` | HTTPRoute → `lan` Gateway | `<namespace>` | `kube-dns` (inherited from Gateway) |
 | **Private** | `gatus` | HTTPRoute → `tailscale` Gateway (`*.jptr`) | `<namespace>` | `dns-jptr` / `coredns-gateway` (inherited from Gateway) |
 | **Cluster** | `gatus` | Service (opt-in) | `<namespace>` | in-cluster (auto `*.svc` URL) |
 | **Buddy** | `gatus` | Static endpoints (`buddy.yaml`) | `buddy` | — |

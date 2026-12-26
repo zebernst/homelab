@@ -19,7 +19,7 @@ spec:
           echo-server:
             image:
               repository: ghcr.io/mendhak/http-https-echo
-              tag: 41
+              tag: 41@sha256:2046be25f4a2c0bdda662ebfb7c2b7b60fc95c31d97987be143645a8a2194a40
             env:
               HTTP_PORT: &port 8080
               LOG_WITHOUT_NEWLINE: true
@@ -68,17 +68,6 @@ spec:
             interval: 1m
             scrapeTimeout: 10s
     route:
-      app:
-        annotations:
-          gatus.home-operations.com/endpoint: |
-            name: "{{ .Release.Name }}"
-            group: "{{ .Release.Namespace }}"
-        hostnames:
-          - "{{ .Release.Name }}.zebernst.dev"
-        parentRefs:
-          - name: external
-            namespace: kube-system
-            sectionName: https
       canonical:
         annotations:
           gatus.home-operations.com/endpoint: |

@@ -10,12 +10,12 @@ spec:
     - name: external
       namespace: kube-system
       sectionName: http
-    - name: internal
+    - name: lan
       namespace: kube-system
       sectionName: http
-    - name: internal
+    - name: tailscale
       namespace: kube-system
-      sectionName: http-internal
+      sectionName: http
   rules:
     - filters:
         - requestRedirect:

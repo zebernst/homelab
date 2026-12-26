@@ -62,6 +62,8 @@ spec:
   dependsOn:
     - name: cloudnative-pg
       namespace: *ns
+    - name: cloudnative-pg-barman-plugin
+      namespace: *ns
     - name: openebs
       namespace: openebs-system
   healthCheckExprs:
@@ -74,7 +76,7 @@ spec:
   postBuild:
     substitute:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
-      POSTGRESQL_VERSION: 17.2-27
+      POSTGRESQL_VERSION: 18.4-standard-trixie
   prune: true
   retryInterval: 1m
   sourceRef:

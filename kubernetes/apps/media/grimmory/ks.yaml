@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app grimmory
+  namespace: &ns media
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  interval: 1h
+  path: kubernetes/apps/media/grimmory/app
+  components:
+    - ../../../../components/keda/nfs-scaler
+    - ../../../../components/volsync
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: volsync
+      namespace: volsync-system
+    - name: cloudnative-pg-cluster
+      namespace: database
+    - name: mariadb
+      namespace: database
+  postBuild:
+    substitute:
+      VOLSYNC_CAPACITY: 1Gi
+      # The volume and its backups keep their old name; a PVC cannot be renamed in place
+      APP: booklore
+  prune: true
+  retryInterval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: *ns
+  timeout: 5m
+  wait: false

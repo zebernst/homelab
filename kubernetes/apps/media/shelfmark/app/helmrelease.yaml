@@ -18,7 +18,7 @@ spec:
           shelfmark:
             image:
               repository: ghcr.io/calibrain/shelfmark
-              tag: v1.3.3
+              tag: v1.7.2
 
             env:
               TZ: America/Chicago
@@ -26,8 +26,18 @@ spec:
               PUID: "1568"
               PGID: "65568"
               FLASK_PORT: &port 8084
-              LIBRARY_URL: "https://booklore.zebernst.dev"
+              LIBRARY_URL: "https://grimmory.zebernst.dev"
+              # Everyone's downloads land in their own folder, outside Grimmory.
+              BOOKS_OUTPUT_MODE: folder
               INGEST_DIR: "/media/downloads/shelfmark/{User}"
+              HARDLINK_TORRENTS: "true"
+              HARDLINK_TORRENTS_AUDIOBOOK: "true"
+              # Only these users' downloads move on into Grimmory's bookdrop for review.
+              # grimmory's relink CronJob dedupes the copy Grimmory makes on import.
+              CUSTOM_SCRIPT: /scripts/to-bookdrop.py
+              CUSTOM_SCRIPT_JSON_PAYLOAD: "true"
+              BOOKDROP_USERS: zebernst
+              BOOKDROP_DIR: /media/books/inbox
 
             probes:
               liveness: &probe
@@ -65,6 +75,31 @@ spec:
           - name: tailscale
             namespace: kube-system
             sectionName: https-canon
+        rules:
+          # Envoy's default 15s route timeout covers the whole response and cuts off large downloads
+          - timeouts:
+              request: "0s"
+            backendRefs:
+              - identifier: app
+                port: *port
+      public:
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            name: "{{ .Release.Name }}"
+            group: "{{ .Release.Namespace }}"
+        hostnames:
+          - "{{ .Release.Name }}.zebernst.dev"
+        parentRefs:
+          - name: external
+            namespace: kube-system
+            sectionName: https
+        rules:
+          # Envoy's default 15s route timeout covers the whole response and cuts off large downloads
+          - timeouts:
+              request: "0s"
+            backendRefs:
+              - identifier: app
+                port: *port
 
     persistence:
       config:
@@ -78,6 +113,14 @@ spec:
         path: /volume1/media
         globalMounts:
           - path: /media
+
+      scripts:
+        type: configMap
+        name: shelfmark-scripts
+        defaultMode: 0755
+        globalMounts:
+          - path: /scripts
+            readOnly: true
 
       tmp:
         type: emptyDir

@@ -7,8 +7,8 @@ metadata:
 spec:
   version: 2
   runtime:
-    image: ghcr.io/zebernst/fission-python-runtime:latest
+    image: ghcr.io/zebernst/fission-python-runtime:sha-d04044a@sha256:4c2d5f4bb48336e9e6688ec2a3dd3c08a071f1d5677f7be94645182d11c086bb
   builder:
-    image: ghcr.io/zebernst/fission-python-builder:latest
+    image: ghcr.io/zebernst/fission-python-builder:sha-098c449@sha256:5799226ca431bc9ef8fc1d4a845d3cb5113e784b792ec517b5eb37d5c7495975
     command: build
   poolsize: 3

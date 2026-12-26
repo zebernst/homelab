@@ -20,18 +20,19 @@ spec:
           stash:
             image:
               repository: ghcr.io/feederbox826/stash-s6
-              tag: hwaccel-alpine-2025-08-08@sha256:75a0223e158ad76e245361e549d53dc6dacffa17ed1bf396a477c4b9b70e9ea2
+              tag: hwaccel@sha256:7df6c8f657239ae36d2d0ef627428e7e1e3d9ea33244d8aa8bb2cd365f9f5375
               pullPolicy: IfNotPresent
             env:
               TZ: America/Chicago
               PUID: 568
+              # stash-s6 installs /config/requirements.txt into /pip-install on every start.
+              # Do not set INSTALL_PY_DEPS — that only apk/apts build toolchains and needs root.
               STASH_CONFIG_FILE: /config/config.yml
               STASH_STASH: /media/xxx/
               STASH_GENERATED: /generated/
               STASH_METADATA: /metadata/
               STASH_CACHE: /cache/
               STASH_PORT: &port 9999
-              STASH_EXTERNAL_HOST: https://stash.jptr.zebernst.dev
 
             probes:
               liveness: &probe
@@ -68,9 +69,44 @@ spec:
                 cpu: 10m
               limits:
                 memory: 512Mi
+          face-helper:
+            image:
+              repository: ghcr.io/zebernst/stash-face-helper
+              # renovate: datasource=git-refs depName=https://github.com/OpenSourceLuffy/stash-plugins
+              tag: f98b8c7a5a6fb66b1a0c01d6c551e3ceaa2e92ec@sha256:bbd5cb3c1ab3a922ee3b2224c7a467b24ac12b8a1b891841babe578bf136ee15
+            env:
+              FACE_HELPER_HOST: 127.0.0.1
+            probes:
+              liveness: &helper-probe
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - python
+                      - -c
+                      - import urllib.request; urllib.request.urlopen("http://127.0.0.1:11535/health", timeout=5)
+              readiness: *helper-probe
+              startup: *helper-probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 4Gi
 
     defaultPodOptions:
       priorityClassName: background
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      hostAliases:
+        - ip: 190.115.31.237
+          hostnames:
+            - coomer.st
       securityContext:
         runAsNonRoot: true
         runAsUser: 568
@@ -84,19 +120,6 @@ spec:
         ports:
           http:
             port: *port
-    ingress:
-      tailscale:
-        className: tailscale
-        hosts:
-          - host: &tsHost "{{ .Release.Name }}.kite-harmonic.ts.net"
-            paths:
-              - path: /
-                service:
-                  identifier: *app
-                  port: http
-        tls:
-          - hosts:
-              - *tsHost
     route:
       canonical:
         annotations:
@@ -117,6 +140,13 @@ spec:
             subPath: config
           - path: /blobs
             subPath: blobs
+      python-requirements:
+        type: configMap
+        name: stash-python-requirements
+        globalMounts:
+          - path: /config/requirements.txt
+            subPath: requirements.txt
+            readOnly: true
       cache:
         existingClaim: stash-cache
         globalMounts:

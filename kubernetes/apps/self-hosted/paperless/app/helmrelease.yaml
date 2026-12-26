@@ -22,7 +22,7 @@ spec:
           init-db:
             image:
               repository: ghcr.io/home-operations/postgres-init
-              tag: 17
+              tag: 17.6.0@sha256:86a1992d46273c58fd4ad95b626081dfaabfe16bd56944675169e406d1a660dd
             envFrom: &envFrom
               - secretRef:
                   name: paperless-secret
@@ -34,16 +34,22 @@ spec:
               tag: 2.20.15
             env:
               # Configure application
-              PAPERLESS_URL: "https://{{ .Release.Name }}.kite-harmonic.ts.net"
+              PAPERLESS_URL: "https://{{ .Release.Name }}.jptr.zebernst.dev"
+              PAPERLESS_CSRF_TRUSTED_ORIGINS: "https://{{ .Release.Name }}.jptr.zebernst.dev"
+              PAPERLESS_ALLOWED_HOSTS: "{{ .Release.Name }}.jptr.zebernst.dev"
+              PAPERLESS_CORS_ALLOWED_HOSTS: "https://{{ .Release.Name }}.jptr.zebernst.dev"
               PAPERLESS_PORT: &port "8000"
               PAPERLESS_TIME_ZONE: "America/Chicago"
               PAPERLESS_WEBSERVER_WORKERS: "2"
               PAPERLESS_TASK_WORKERS: "2"
-              # Configure Remote User auth
+              # Pocket ID OIDC (django-allauth); client id/secret from paperless-secret
+              PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
               PAPERLESS_ACCOUNT_ALLOW_SIGNUPS: "false"
-              PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
-              PAPERLESS_ENABLE_HTTP_REMOTE_USER: "true"
-              PAPERLESS_HTTP_REMOTE_USER_HEADER_NAME: HTTP_TAILSCALE_USER_LOGIN
+              PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "true"
+              PAPERLESS_SOCIAL_AUTO_SIGNUP: "true"
+              PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
+              PAPERLESS_REDIRECT_LOGIN_TO_SSO: "true"
+              PAPERLESS_LOGOUT_REDIRECT_URL: https://id.zebernst.dev/api/oidc/end-session
               # Configure folders
               PAPERLESS_CONSUMPTION_DIR: /data/nas/incoming
               PAPERLESS_DATA_DIR: /data/local/data
@@ -122,20 +128,18 @@ spec:
           metrics:
             port: *metricsPort
 
-    ingress:
-      tailscale:
-        className: tailscale
-        hosts:
-          - host: &tsHost "{{ .Release.Name }}.kite-harmonic.ts.net"
-            paths:
-              - path: /
-                service:
-                  identifier: *app
-                  port: http
-        tls:
-          - hosts:
-              - *tsHost
-
+    route:
+      canonical:
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            name: "{{ .Release.Name }}"
+            group: "{{ .Release.Namespace }}"
+        hostnames:
+          - "{{ .Release.Name }}.jptr.zebernst.dev"
+        parentRefs:
+          - name: tailscale
+            namespace: kube-system
+            sectionName: https-canon
 
     serviceMonitor:
       app:

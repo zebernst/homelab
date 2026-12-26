@@ -8,9 +8,7 @@ shopt: [globstar]
 vars:
   KUBERNETES_DIR: '{{.ROOT_DIR}}/kubernetes'
   TALOS_DIR: '{{.ROOT_DIR}}/talos'
-
-dotenv:
-  - '{{.KUBERNETES_DIR}}/apps/system-upgrade/versions.env'
+  TOFU_DIR: '{{.ROOT_DIR}}/tofu'
 
 env:
   KUBECONFIG: '{{.KUBERNETES_DIR}}/kubeconfig'
@@ -25,6 +23,7 @@ includes:
   nominatim-cnpg: .taskfiles/nominatim-cnpg
   synology: .taskfiles/synology
   talos: .taskfiles/talos
+  tofu: .taskfiles/tofu
   volsync: .taskfiles/volsync
 
 tasks:

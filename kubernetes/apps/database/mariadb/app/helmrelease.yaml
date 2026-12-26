@@ -12,11 +12,16 @@ spec:
     namespace: flux-system
 
   values:
+    # Replaced by ciliumnetworkpolicy.yaml (chart default allows all on 3306)
+    networkPolicy:
+      enabled: false
     auth:
       usePasswordFiles: false
       existingSecret: mariadb-secret
     metrics:
       enabled: true
+      auth:
+        existingSecret: mariadb-metrics
       resourcesPreset: small
       serviceMonitor:
         enabled: true

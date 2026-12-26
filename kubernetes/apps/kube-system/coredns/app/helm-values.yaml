@@ -31,7 +31,15 @@ servers:
           fallthrough in-addr.arpa ip6.arpa
       - name: forward
         parameters: . /etc/resolv.conf
+      # Answer from expired entries for up to 2h when the gateway stops responding.
+      # Cluster zones are never cached, so pod and Service records can't go stale.
+      # servfail 0 keeps an upstream SERVFAIL from hiding the stale answer.
       - name: cache
+        configBlock: |-
+          serve_stale 2h
+          servfail 0
+          disable success cluster.local in-addr.arpa ip6.arpa
+          disable denial cluster.local in-addr.arpa ip6.arpa
       - name: loop
       - name: reload
       - name: loadbalance
