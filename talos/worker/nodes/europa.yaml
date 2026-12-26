@@ -50,6 +50,7 @@ apiVersion: v1alpha1
 kind: SysctlConfig
 params:
   net.core.bpf_jit_harden: "1" # required for NVIDIA kernel modules
+  user.max_user_namespaces: "11255" # Steam/Flatpak support
 ---
 apiVersion: v1alpha1
 kind: CRICustomizationConfig
