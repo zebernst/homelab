@@ -51,7 +51,7 @@ spec:
           mc-router:
             image:
               repository: ghcr.io/itzg/mc-router
-              tag: 1.57.1@sha256:0dd5d379e0930a912a96e12e082ff7d379f8dcef874dd9b6eae7c71387279ae2
+              tag: 1.58.8@sha256:86b50fb5d55d4c2386414e1a3579e96c0a3d162415c43a37317bd12357855ef4
             env:
               TZ: America/Chicago
               IN_KUBE_CLUSTER: "true"
