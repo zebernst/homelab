@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1beta1.json
+---
+# Appservice (bridge) registrations, loaded by Tuwunel at startup
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: tuwunel-appservices
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    name: tuwunel-appservices-secret
+    template:
+      engineVersion: v2
+      data:
+        meta.yaml: |
+          id: meta
+          url: http://mautrix-meta.self-hosted.svc.cluster.local:29319
+          as_token: "{{ .AS_TOKEN }}"
+          hs_token: "{{ .HS_TOKEN }}"
+          sender_localpart: mautrix-meta-sender
+          rate_limited: false
+          receive_ephemeral: true
+          de.sorunome.msc2409.push_ephemeral: true
+          org.matrix.msc3202: true
+          io.element.msc4190: true
+          namespaces:
+            users:
+              - regex: '^@metabot:zebernst\.dev$'
+                exclusive: true
+              - regex: '^@meta_.*:zebernst\.dev$'
+                exclusive: true
+        # Lets bridges post your own messages as you (double puppeting)
+        doublepuppet.yaml: |
+          id: doublepuppet
+          url: null
+          as_token: "{{ .DOUBLEPUPPET_AS_TOKEN }}"
+          hs_token: "{{ .DOUBLEPUPPET_HS_TOKEN }}"
+          sender_localpart: doublepuppet-sender
+          rate_limited: false
+          namespaces:
+            users:
+              - regex: '@.*:zebernst\.dev'
+                exclusive: false
+  dataFrom:
+    - extract:
+        key: mautrix-meta

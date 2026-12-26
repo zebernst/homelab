@@ -24,6 +24,7 @@ spec:
             env:
               # Permanent: changing it requires wiping the database
               TUWUNEL_SERVER_NAME: zebernst.dev
+              TUWUNEL_APPSERVICE_DIR: /etc/tuwunel/appservices
               TUWUNEL_DATABASE_PATH: /var/lib/tuwunel
               TUWUNEL_DATABASE__POOL__MAX_WORKERS: "128"
               TUWUNEL_HTTP__LISTEN__ADDRESS: 0.0.0.0
@@ -151,6 +152,12 @@ spec:
         existingClaim: *app
         globalMounts:
           - path: /var/lib/tuwunel
+      appservices:
+        type: secret
+        name: tuwunel-appservices-secret
+        globalMounts:
+          - path: /etc/tuwunel/appservices
+            readOnly: true
       tmp:
         type: emptyDir
         globalMounts:
