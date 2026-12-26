@@ -22,7 +22,7 @@ spec:
                 memory: 2304Mi
             image:
               repository: grimmory/grimmory
-              tag: v3.5.1
+              tag: v3.7.0
 
             env:
               TZ: America/Chicago
