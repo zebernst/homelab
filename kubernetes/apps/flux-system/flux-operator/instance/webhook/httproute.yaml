@@ -9,8 +9,6 @@ metadata:
 spec:
   hostnames:
     - hooks.zebernst.dev
-    # Retire once GitHub is delivering to hooks.zebernst.dev/flux/.
-    - flux-webhook.zebernst.dev
   parentRefs:
     - name: external
       namespace: kube-system
@@ -26,14 +24,6 @@ spec:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /hook/
-      backendRefs:
-        - name: webhook-receiver
-          namespace: flux-system
-          port: 80
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /hook/
       backendRefs:
         - name: webhook-receiver
           namespace: flux-system
