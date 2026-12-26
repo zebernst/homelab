@@ -40,6 +40,9 @@ spec:
               TUWUNEL_DIRECTORY__ROOMS__ALLOW_OVER_FEDERATION: "false"
               TUWUNEL_DIRECTORY__ROOMS__LOCKDOWN: "true"
               TUWUNEL_PROFILE__REQUIRE_AUTH: "true"
+              # Tuwunel caches DNS for at least 3 hours, so it would keep using a bridge's
+              # old address after its Service is recreated. Don't cache for bridges.
+              TUWUNEL_NETWORK__DNS__PASSTHRU_APPSERVICES: "true"
               # Only servers matching a pattern here can federate, e.g. ["^friend\\.com$"].
               # "^$" matches none. Never empty the list: that allows every server.
               TUWUNEL_FEDERATION__ALLOWED_REMOTE_SERVER_NAMES_EXPERIMENTAL: '["^$"]'
