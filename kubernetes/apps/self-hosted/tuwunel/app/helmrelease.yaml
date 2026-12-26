@@ -39,6 +39,9 @@ spec:
               TUWUNEL_DIRECTORY__ROOMS__ALLOW_OVER_FEDERATION: "false"
               TUWUNEL_DIRECTORY__ROOMS__LOCKDOWN: "true"
               TUWUNEL_PROFILE__REQUIRE_AUTH: "true"
+              # Only servers matching a pattern here can federate, e.g. ["^friend\\.com$"].
+              # "^$" matches none. Never empty the list: that allows every server.
+              TUWUNEL_FEDERATION__ALLOWED_REMOTE_SERVER_NAMES_EXPERIMENTAL: '["^$"]'
               # Accounts are only created through Pocket ID; restrict the OIDC client
               # to a user group there to make the server invite-only
               TUWUNEL_REGISTRATION__ENABLE: "false"
