@@ -19,7 +19,7 @@ spec:
           scanopy-daemon:
             image:
               repository: ghcr.io/scanopy/scanopy/daemon
-              tag: v0.17.4@sha256:5c026743866dd91f815a9549045ef175c2cedb2694c81e3966990260acedbdd1
+              tag: v0.20.8@sha256:24941300e39643ce7c402791080b3ef782c575408e380f77cc65feda8691f082
             env:
               TZ: America/Chicago
               SCANOPY_LOG_LEVEL: info
