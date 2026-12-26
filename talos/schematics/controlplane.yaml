@@ -2,12 +2,10 @@
 # Talos Image Factory definition for the control-plane nodes (MS-01, Intel).
 customization:
   extraKernelArgs:
-    - apparmor=0              # Less security, faster puter
-    - audit=0                 # Less security, faster puter
     - init_on_free=0          # Less security, faster puter
     - intel_iommu=on          # PCI Passthrough
     - iommu=pt                # PCI Passthrough
-    - security=none           # Less security, faster puter
+    - security=apparmor       # Limits what containers can do. Replaces SELinux
     - talos.auditd.disabled=1 # Less security, faster puter
     - workqueue.power_efficient=1 # Leave idle cores asleep, less heat
   systemExtensions:
