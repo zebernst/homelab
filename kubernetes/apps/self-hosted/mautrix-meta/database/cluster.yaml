@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/cluster_v1.json
+---
+# Dedicated cluster: this database holds Meta session cookies and Messenger
+# encryption keys, and many apps have redspot's superuser password.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: mautrix-meta-db
+spec:
+  instances: 1
+  enablePDB: false # single instance: a PDB would only block node drains
+  imageName: ghcr.io/cloudnative-pg/postgresql:${POSTGRESQL_VERSION}
+  primaryUpdateStrategy: unsupervised
+  priorityClassName: database-critical
+  enableSuperuserAccess: false
+  storage:
+    size: 5Gi
+    storageClass: ceph-block
+  bootstrap:
+    initdb:
+      database: mautrix-meta
+      owner: mautrix-meta
+      secret:
+        name: mautrix-meta-db-secret
+  postgresql:
+    parameters:
+      max_connections: "50"
+      shared_buffers: 128MB
+    pg_hba:
+      # Reject unencrypted connections
+      - hostnossl all all all reject
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: mautrix-meta-db-backup
+        serverName: mautrix-meta-db-v1
+  monitoring:
+    enablePodMonitor: true
