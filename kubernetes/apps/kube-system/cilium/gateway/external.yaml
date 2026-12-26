@@ -40,3 +40,15 @@ spec:
           - kind: Secret
             name: zebernst-dev-tls
             namespace: cert-manager
+    - name: https-apex
+      protocol: HTTPS
+      port: 443
+      hostname: "zebernst.dev"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: zebernst-dev-tls
+            namespace: cert-manager

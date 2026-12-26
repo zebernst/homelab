@@ -18,5 +18,6 @@ resources:
   - nominatim/ks.yaml
   - paperless/ks.yaml
   - rxresume/ks.yaml
+  - tuwunel/ks.yaml
   - unwrapped/ks.yaml
   - wishlist/ks.yaml
