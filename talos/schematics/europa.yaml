@@ -2,10 +2,9 @@
 # Talos Image Factory definition for europa (AMD CPU, NVIDIA GPU).
 customization:
   extraKernelArgs:
-    - apparmor=0              # Less security, faster puter
     - init_on_free=0          # Less security, faster puter
     - iommu=pt                # PCI Passthrough
-    - security=none           # Less security, faster puter
+    - security=apparmor       # Limits what containers can do. Replaces SELinux
     - talos.auditd.disabled=1 # Less security, faster puter
   systemExtensions:
     officialExtensions:
