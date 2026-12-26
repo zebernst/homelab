@@ -39,8 +39,6 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    # Not /ready: that waits for Tuwunel to reach the bridge through
-                    # the Service, which only routes to ready pods
                     path: /_matrix/mau/live
                     port: *port
             securityContext:
@@ -66,6 +64,9 @@ spec:
     service:
       mautrix-meta:
         controller: *app
+        # The bridge checks at startup that Tuwunel can reach it through this Service
+        # https://docs.mau.fi/bridges/general/docker-setup.html#kubernetes
+        publishNotReadyAddresses: true
         ports:
           http:
             port: *port
