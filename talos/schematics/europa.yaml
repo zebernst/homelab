@@ -3,10 +3,8 @@
 customization:
   extraKernelArgs:
     - apparmor=0              # Less security, faster puter
-    - init_on_alloc=0         # Less security, faster puter
     - init_on_free=0          # Less security, faster puter
     - iommu=pt                # PCI Passthrough
-    - mitigations=off         # Less security, faster puter
     - security=none           # Less security, faster puter
     - talos.auditd.disabled=1 # Less security, faster puter
   systemExtensions:
