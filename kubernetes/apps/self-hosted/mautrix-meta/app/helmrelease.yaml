@@ -37,7 +37,9 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /_matrix/mau/ready
+                    # Not /ready: that waits for Tuwunel to reach the bridge through
+                    # the Service, which only routes to ready pods
+                    path: /_matrix/mau/live
                     port: *port
             securityContext:
               allowPrivilegeEscalation: false
