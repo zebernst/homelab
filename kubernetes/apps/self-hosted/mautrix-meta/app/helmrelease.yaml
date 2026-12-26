@@ -23,7 +23,8 @@ spec:
               # ig- tags are the Instagram bridge; plain tags only do Messenger
               tag: ig-v0.2612.0@sha256:c9bf8446153b5bb8da52fd1180c12846069f8e68207d4c948b6365e268de090f
             # Skip the image's setup script; --no-update keeps the config read-only
-            command: ["/usr/bin/mautrix-instagram"]
+            # The ig- images also name the binary mautrix-meta
+            command: ["/usr/bin/mautrix-meta"]
             args: ["--config", "/config/config.yaml", "--no-update"]
             probes:
               liveness:
