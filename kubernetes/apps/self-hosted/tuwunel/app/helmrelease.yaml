@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app tuwunel
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+
+  values:
+    controllers:
+      tuwunel:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          tuwunel:
+            image:
+              repository: ghcr.io/matrix-construct/tuwunel
+              tag: v2.1.1@sha256:9f6c4e472b63fb0be4c81ad346c32cd596adc9a4370e7b455a7d4c481d869c42
+            env:
+              # Permanent: changing it requires wiping the database
+              TUWUNEL_SERVER_NAME: zebernst.dev
+              TUWUNEL_DATABASE_PATH: /var/lib/tuwunel
+              TUWUNEL_DATABASE__POOL__MAX_WORKERS: "128"
+              TUWUNEL_HTTP__LISTEN__ADDRESS: 0.0.0.0
+              TUWUNEL_HTTP__LISTEN__PORT: &port 8008
+              TUWUNEL_HTTP__MAX_REQUEST_SIZE: 50 MiB
+              # Delegation: IDs are @user:zebernst.dev, the server is matrix.zebernst.dev
+              TUWUNEL_WELL_KNOWN__CLIENT: https://matrix.zebernst.dev
+              TUWUNEL_WELL_KNOWN__SERVER: matrix.zebernst.dev:443
+              # Federated but private: the room directory is hidden from the internet
+              # and other servers, and only admins can publish to it
+              # https://matrix.org/blog/2019/11/09/avoiding-unwelcome-visitors-on-private-matrix-servers/
+              TUWUNEL_DIRECTORY__ROOMS__ALLOW_WITHOUT_AUTH: "false"
+              TUWUNEL_DIRECTORY__ROOMS__ALLOW_OVER_FEDERATION: "false"
+              TUWUNEL_DIRECTORY__ROOMS__LOCKDOWN: "true"
+              TUWUNEL_PROFILE__REQUIRE_AUTH: "true"
+              # Accounts are only created through Pocket ID; restrict the OIDC client
+              # to a user group there to make the server invite-only
+              TUWUNEL_REGISTRATION__ENABLE: "false"
+              TUWUNEL_AUTHENTICATION__LOGIN__WITH_PASSWORD: "false"
+              TUWUNEL_IDENTITY_PROVIDER__0__BRAND: Pocket ID
+              TUWUNEL_IDENTITY_PROVIDER__0__ISSUER_URL: https://id.zebernst.dev
+              TUWUNEL_IDENTITY_PROVIDER__0__DEFAULT: "true"
+              TUWUNEL_IDENTITY_PROVIDER__0__USERID_CLAIMS: '["preferred_username"]'
+            envFrom:
+              - secretRef:
+                  name: tuwunel-secret
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["tuwunel", "--health-check"]
+                  periodSeconds: 30
+                  timeoutSeconds: 15
+                  failureThreshold: 3
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["tuwunel", "--health-check"]
+                  periodSeconds: 10
+                  timeoutSeconds: 15
+                  # Allow up to 30 minutes for database migrations
+                  failureThreshold: 180
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 2Gi
+
+    defaultPodOptions:
+      priorityClassName: external-facing
+      # A Service named tuwunel would otherwise inject TUWUNEL_* variables
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 300
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      tuwunel:
+        controller: *app
+        ports:
+          http:
+            port: *port
+
+    route:
+      app:
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            name: "{{ .Release.Name }}"
+            group: "{{ .Release.Namespace }}"
+            path: /_tuwunel/server_version
+        hostnames:
+          - matrix.zebernst.dev
+        parentRefs:
+          - name: lan
+            namespace: kube-system
+            sectionName: https
+          - name: external
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: *app
+                port: *port
+      well-known:
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            name: "{{ .Release.Name }}-well-known"
+            group: "{{ .Release.Namespace }}"
+            path: /.well-known/matrix/client
+        hostnames:
+          - zebernst.dev
+        parentRefs:
+          - name: external
+            namespace: kube-system
+            sectionName: https-apex
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /.well-known/matrix
+            backendRefs:
+              - name: *app
+                port: *port
+
+    persistence:
+      data:
+        existingClaim: *app
+        globalMounts:
+          - path: /var/lib/tuwunel
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
