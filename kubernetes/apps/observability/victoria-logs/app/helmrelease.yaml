@@ -29,7 +29,7 @@ spec:
     server:
       resources:
         requests:
-          cpu: 100m
+          cpu: 125m
           memory: 1920Mi
       persistentVolume:
         enabled: true

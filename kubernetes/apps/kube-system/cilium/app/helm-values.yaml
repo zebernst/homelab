@@ -80,7 +80,7 @@ prometheus:
 rollOutCiliumPods: true
 resources:
   requests:
-    cpu: 200m
+    cpu: 450m
     memory: 1Gi
 routingMode: native
 updateStrategy:

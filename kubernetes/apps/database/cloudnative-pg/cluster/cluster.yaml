@@ -23,7 +23,7 @@ spec:
       shared_buffers: 256MB
   resources:
     requests:
-      cpu: 100m
+      cpu: 250m
       memory: 1Gi
     limits:
       hugepages-2Mi: 2Gi # Requires sysctl set on the host

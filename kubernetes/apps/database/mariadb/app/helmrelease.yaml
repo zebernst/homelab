@@ -24,7 +24,7 @@ spec:
         existingSecret: mariadb-metrics
       resources:
         requests:
-          cpu: 10m
+          cpu: 25m
           memory: 32Mi
         limits:
           memory: 128Mi
@@ -34,7 +34,7 @@ spec:
       priorityClassName: database-critical
       resources:
         requests:
-          cpu: 50m
+          cpu: 75m
           memory: 512Mi
         limits:
           memory: 768Mi

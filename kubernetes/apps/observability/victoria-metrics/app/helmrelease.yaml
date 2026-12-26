@@ -318,7 +318,7 @@ spec:
           promscrape.streamParse: "true"
         resources:
           requests:
-            cpu: 600m
+            cpu: 1000m
             memory: 832Mi
           limits:
             memory: 1Gi
@@ -351,7 +351,7 @@ spec:
           memory.allowedPercent: "80"
         resources:
           requests:
-            cpu: 500m
+            cpu: 900m
             memory: 6Gi
           limits:
             memory: 6Gi

@@ -3,5 +3,5 @@ serviceMonitor:
   create: true
 resources:
   requests:
-    cpu: 25m
+    cpu: 40m
     memory: 320Mi
