@@ -9,6 +9,7 @@ spec:
   enablePDB: false # single instance: a PDB would only block node drains
   imageName: ghcr.io/cloudnative-pg/postgis:16-3.4
   primaryUpdateStrategy: unsupervised
+  priorityClassName: database-critical
   enableSuperuserAccess: true
   superuserSecret:
     name: nominatim-db-secret
