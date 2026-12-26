@@ -20,7 +20,7 @@ spec:
           init-rules:
             image:
               repository: ghcr.io/kiwigrid/k8s-sidecar
-              tag: 2.8.1@sha256:abb55b2165c60e8f97e473862c7a3123df6f67d44f592949577c29b8fb2df9d6
+              tag: 2.20.0@sha256:938a2115249efe1b4505444844760222303ea0965f6a640944f83612c819006a
             env:
               FOLDER: /rules
               LABEL: vmalert.io/rule
