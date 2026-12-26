@@ -20,7 +20,7 @@ spec:
           qbittorrent:
             image:
               repository: ghcr.io/home-operations/qbittorrent
-              tag: 5.2.3@sha256:4fcf15b7f265c2c8d7bc2a7e13240a07e0593c326f3cf3b5b9bb69eec5b79299
+              tag: 5.3.2@sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3
             env:
               TZ: America/Chicago
               QBT_WEBUI_PORT: &port 80
