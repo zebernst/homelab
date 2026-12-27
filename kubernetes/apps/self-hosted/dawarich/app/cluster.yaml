@@ -5,10 +5,10 @@ kind: Cluster
 metadata:
   name: dawarich-db
 spec:
-  instances: 1
-  enablePDB: false # single instance: a PDB would only block node drains
+  instances: 2
   imageName: ghcr.io/cloudnative-pg/postgis:17-3.5
   primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
   priorityClassName: database-critical
   storage:
     size: 10Gi
@@ -26,6 +26,16 @@ spec:
       memory: 384Mi
     limits:
       memory: 1Gi
+  affinity:
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          cnpg.io/cluster: dawarich-db
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
