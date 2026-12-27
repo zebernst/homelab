@@ -28,6 +28,10 @@ spec:
     limits:
       hugepages-2Mi: 2Gi # Requires sysctl set on the host
       memory: 4Gi
+  affinity:
+    # europa's local disk stays unencrypted, so keep the data on the control planes.
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
   topologySpreadConstraints:
     - maxSkew: 1
       topologyKey: kubernetes.io/hostname
