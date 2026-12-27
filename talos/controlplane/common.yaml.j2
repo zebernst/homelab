@@ -14,6 +14,30 @@ cluster:
     extraArgs:
       listen-metrics-urls: http://0.0.0.0:2381
 ---
+# Leaves room on the system disk for the extra volume below.
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  maxSize: 600GB
+---
+# OpenEBS local volumes (/var/mnt/extra). Separate, so images and logs can't fill the databases' space.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: extra
+provisioning:
+  diskSelector:
+    match: system_disk
+  minSize: 300GB
+  grow: true
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      lockToState: true
+      tpm:
+        checkSecurebootStatusOnEnroll: true
+---
 # Selected by driver, because the BIOS settings can change the interface names.
 apiVersion: v1alpha1
 kind: LinkAliasConfig
