@@ -23,7 +23,10 @@ cni:
 dashboards:
   enabled: true
 devices: bond0
-enableIPv4BIGTCP: true
+# Cilium doesn't support BIG TCP together with encryption, so leave enableIPv4BIGTCP off.
+encryption:
+  enabled: true
+  type: wireguard
 endpointRoutes:
   enabled: true
 envoy:
