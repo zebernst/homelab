@@ -44,7 +44,6 @@ spec:
       create: true
       # One agent session runs on a worker at a time. Idle sessions are suspended to Ceph
       replicas: 2
-      # renovate: datasource=docker depName=ghcr.io/kagent-dev/substrate/ateworker-gvisor
       workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0@sha256:fe6bac980af991c432ea1ce65c6cc20a38e518fb96593fc0bde9117f5e0ca1d0
       template:
         # gVisor needs user namespaces, which only europa turns on

@@ -151,14 +151,29 @@
       },
     },
     {
-      // kagent names the Substrate version it supports, and the harness image extends kagent's
-      description: "kagent Group",
+      description: "kagent Group (waits until our harness image is published for the same version)",
       groupName: "kagent",
       matchDatasources: ["docker"],
-      matchPackageNames: ["/kagent-dev/"],
+      matchPackageNames: [
+        "ghcr.io/kagent-dev/kagent/helm/kagent",
+        "ghcr.io/kagent-dev/kagent/helm/kagent-crds",
+        "ghcr.io/zebernst/claude-harness",
+      ],
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
+      minimumGroupSize: 3,
+    },
+    {
+      description: "Agent Substrate Group",
+      groupName: "agent-substrate",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/kagent-dev/substrate/**"],
+      prBodyNotes: ["Each kagent release needs a specific Substrate version: see `go.ate.dev/substrate` in its `go/go.mod`."],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 5,
     },
   ],
 }
