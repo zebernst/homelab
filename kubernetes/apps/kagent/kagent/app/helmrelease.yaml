@@ -26,6 +26,9 @@ spec:
     name: kagent
 
   values:
+    global:
+      # Agents in another namespace need it listed here
+      watchNamespaces: [kagent]
     config:
       server:
         auth:

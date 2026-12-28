@@ -26,6 +26,19 @@ spec:
     name: substrate
   dependsOn:
     - name: substrate-atelet
+  postRenderers:
+    # Replaced by the Role in kagent/kagent/agents/rbac.yaml
+    - kustomize:
+        patches:
+          - target:
+              kind: ClusterRole(Binding)?
+              name: k8s-credential-provider-secret-reader
+            patch: |
+              $patch: delete
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRole
+              metadata:
+                name: k8s-credential-provider-secret-reader
 
   values:
     # Must match substrate-atelet. kagent needs both
