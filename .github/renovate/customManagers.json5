@@ -26,5 +26,16 @@
       datasourceTemplate: "git-refs",
       currentValueTemplate: "{{#if currentValue}}{{{currentValue}}}{{else}}main{{/if}}",
     },
+    {
+      customType: "regex",
+      description: "Process annotated image versions in bake files (the annotated preset doesn't match a space after the equals sign)",
+      managerFilePatterns: ["/\\.hcl$/"],
+      matchStrings: [
+        // // renovate: datasource=docker depName=ghcr.io/foo/bar
+        // default = "1.0.0"
+        "// renovate: datasource=docker depName=(?<depName>\\S+)\\n.+=\\s*\"(?<currentValue>[^\"]+)\"",
+      ],
+      datasourceTemplate: "docker",
+    },
   ],
 }

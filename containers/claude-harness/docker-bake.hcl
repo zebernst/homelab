@@ -4,8 +4,9 @@ variable "APP" {
   default = "claude-harness"
 }
 
-// Bump with the kagent version, or add a suffix when the wrapper changes; published as the image tag.
+// kagent's version, published as the image tag.
 variable "VERSION" {
+  // renovate: datasource=docker depName=ghcr.io/kagent-dev/kagent/claude-harness
   default = "1.1.1"
 }
 
