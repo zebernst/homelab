@@ -1,0 +1,5 @@
+#!/bin/sh
+# kagent always sets ANTHROPIC_API_KEY, and `claude -p` prefers it over
+# CLAUDE_CODE_OAUTH_TOKEN. Without it, Claude Code uses the subscription.
+unset ANTHROPIC_API_KEY
+exec /usr/local/bin/claude "$@"
