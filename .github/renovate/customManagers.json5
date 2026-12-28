@@ -32,8 +32,8 @@
       managerFilePatterns: ["/\\.hcl$/"],
       matchStrings: [
         // // renovate: datasource=docker depName=ghcr.io/foo/bar
-        // default = "1.0.0@sha256:<digest>"
-        "// renovate: datasource=docker depName=(?<depName>\\S+)\\n.+=\\s*\"(?<currentValue>[^\"@]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\"",
+        // default = "1.0.0"
+        "// renovate: datasource=docker depName=(?<depName>\\S+)\\n.+=\\s*\"(?<currentValue>[^\"]+)\"",
       ],
       datasourceTemplate: "docker",
     },
