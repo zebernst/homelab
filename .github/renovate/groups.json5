@@ -175,5 +175,14 @@
       },
       minimumGroupSize: 5,
     },
+    {
+      description: "Claude Harness Image Group (the base image and the tag we publish it under)",
+      groupName: "claude-harness image",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/kagent-dev/kagent/claude-harness"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
   ],
 }
