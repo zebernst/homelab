@@ -1,0 +1,48 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: substrate-database-init
+  namespace: ate-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled # Job pod templates are immutable
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 26
+        runAsGroup: 26
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: substrate-database-init
+          image: ghcr.io/cloudnative-pg/postgresql:18.4-standard-trixie
+          command: ["bash", "/scripts/database-init.sh"]
+          envFrom:
+            - secretRef:
+                name: substrate-database-init
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: scripts
+          configMap:
+            name: substrate-database-init-scripts
+        - name: tmp
+          emptyDir: {}

@@ -150,5 +150,15 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
     },
+    {
+      // kagent names the Substrate version it supports, and the harness image extends kagent's
+      description: "kagent Group",
+      groupName: "kagent",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/kagent-dev/"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
   ],
 }

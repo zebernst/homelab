@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/ocirepository_v1.json
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: substrate
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    # renovate: datasource=docker depName=ghcr.io/kagent-dev/substrate/helm/substrate
+    tag: 1.1.0
+  url: oci://ghcr.io/kagent-dev/substrate/helm/substrate
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: substrate
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: substrate
+  dependsOn:
+    - name: substrate-atelet
+
+  values:
+    # Must match substrate-atelet. kagent needs both
+    preview:
+      - PerTemplateSnapshotLocation
+      - GoldenEgressPolicy
+    atelet:
+      enabled: false # Installed by substrate-atelet
+    rustfs:
+      enabled: false # Snapshots go to Ceph
+    objectStorePlugin:
+      extraEnv:
+        - name: AWS_ENDPOINT_URL
+          value: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc.cluster.local
+        - name: AWS_REGION
+          value: us-east-1
+        - name: AWS_S3_USE_PATH_STYLE
+          value: "true"
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: ate-snapshots
+              key: AWS_ACCESS_KEY_ID
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ate-snapshots
+              key: AWS_SECRET_ACCESS_KEY
+        # The AWS SDK's default checksums aren't something every S3-compatible store accepts
+        - name: AWS_REQUEST_CHECKSUM_CALCULATION
+          value: when_required
+        - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+          value: when_required
+    ateApi:
+      authorization:
+        bootstrapOwners:
+          - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+          - system:serviceaccount:ate-system:ate-client
+    atenetRouter:
+      ingressAllowedSPIFFEIDs:
+        - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+    credentialProvider:
+      namespacePolicies:
+        - atespace: kagent
+          allowedNamespaces: [kagent]

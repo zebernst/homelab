@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kagent
+components:
+  - ../../components/common
+resources:
+  - kagent/ks.yaml
+patches:
+  # Substrate's network policies admit API clients only from namespaces with this label
+  - patch: |-
+      - op: add
+        path: /metadata/labels
+        value:
+          ate.dev/api-access: "true"
+    target:
+      kind: Namespace

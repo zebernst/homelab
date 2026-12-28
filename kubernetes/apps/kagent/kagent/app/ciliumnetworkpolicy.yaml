@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+# oauth2-proxy checks the login, so browsers reach the UI and the controller only
+# through it. Agents reach the controller through Substrate's gateways.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kagent-controller
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: kagent
+      app.kubernetes.io/component: controller
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: kagent
+            app.kubernetes.io/component: ui
+        - matchLabels:
+            io.kubernetes.pod.namespace: ate-system
+    # kubelet probes
+    - fromEntities:
+        - host
+    # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
+    # CoreDNS pod on another node and treats them as new ingress, which this
+    # policy would drop.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kagent-ui
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: kagent
+      app.kubernetes.io/component: ui
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: oauth2-proxy
+    # kubelet probes
+    - fromEntities:
+        - host
+    # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
+    # CoreDNS pod on another node and treats them as new ingress, which this
+    # policy would drop.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns

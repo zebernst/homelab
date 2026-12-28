@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./externalsecret.yaml
+  - ./database-init.yaml
+  - ./rbac.yaml
+  - ./signing-keys.yaml
+configMapGenerator:
+  - name: substrate-database-init-scripts
+    namespace: ate-system
+    files:
+      - scripts/database-init.sh
+      # go/core/pkg/postgressetup/setup.sql in kagent v1.1.1
+      - scripts/kagent.sql
+      # pkg/postgressetup/setup.sql in kagent-dev/substrate v1.1.0
+      - scripts/substrate.sql
+  - name: substrate-signing-keys-scripts
+    namespace: ate-system
+    files:
+      - scripts/signing-keys.sh

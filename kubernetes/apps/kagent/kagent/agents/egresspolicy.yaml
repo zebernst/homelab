@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/egresspolicy_v1alpha3.json
+---
+# Substrate's egress gateway swaps the placeholder token for the real one, so the
+# token never enters the sandbox.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: claude-subscription
+spec:
+  destinations:
+    - origin: https://api.anthropic.com
+      rules:
+        - header: Authorization
+          prefix: "Bearer "
+          secretKeyRef:
+            name: claude-subscription
+            key: CLAUDE_CODE_OAUTH_TOKEN

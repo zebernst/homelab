@@ -1,0 +1,8 @@
+---
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: ate-snapshots
+spec:
+  bucketName: ate-snapshots
+  storageClassName: ceph-bucket
