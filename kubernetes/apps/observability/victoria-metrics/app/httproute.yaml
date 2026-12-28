@@ -9,6 +9,9 @@ metadata:
     gatus.home-operations.com/endpoint: |
       name: vmui
       group: observability
+      conditions:
+        # vmauth asks for a login
+        - "[STATUS] == 401"
 spec:
   hostnames:
     - vmui.jptr.zebernst.dev
@@ -18,8 +21,8 @@ spec:
       sectionName: https-canon
   rules:
     - backendRefs:
-        - name: vmsingle-vmks
-          port: 8428
+        - name: vmauth
+          port: 8427
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

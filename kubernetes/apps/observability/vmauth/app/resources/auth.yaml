@@ -1,0 +1,33 @@
+---
+# https://docs.victoriametrics.com/victoriametrics/vmauth/#auth-config
+# %{VAR} is filled in from the environment. src_paths are fully anchored regexes.
+users:
+  # Reads logs and metrics.
+  - username: zach
+    password: "%{ZACH_PASSWORD}"
+    url_map:
+      - src_hosts:
+          - victoria-logs\.jptr\.zebernst\.dev
+        src_paths:
+          - /?
+          - /select/.*
+        url_prefix: http://victoria-logs-server.observability.svc.cluster.local:9428
+      - src_hosts:
+          - vmui\.jptr\.zebernst\.dev
+        src_paths:
+          - /?
+          - /(prometheus/)?(vmui|graph)(/.*)?
+          - /(prometheus/)?api/v1/(query|query_range|series|series/count|labels|label/[^/]+/values|metadata|query_exemplars)
+          - /(prometheus/)?api/v1/(export|export/csv|export/native)
+          - /(prometheus/)?api/v1/status/.*
+          - /(prometheus/)?(vmalert/)?api/v1/(rules|alerts|notifiers)
+          - /(prometheus/)?(federate|prettify-query|expand-with-exprs|metric-relabel-debug|retention-filters-debug|downsampling-filters-debug)
+        url_prefix: http://vmsingle-vmks.observability.svc.cluster.local:8428
+
+  # Sends logs (Loki push API).
+  - username: home-assistant
+    password: "%{HOME_ASSISTANT_PASSWORD}"
+    url_map:
+      - src_paths:
+          - /insert/loki/api/v1/push
+        url_prefix: http://victoria-logs-server.observability.svc.cluster.local:9428
