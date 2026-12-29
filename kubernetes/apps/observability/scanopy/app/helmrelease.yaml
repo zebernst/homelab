@@ -28,7 +28,7 @@ spec:
           scanopy:
             image:
               repository: ghcr.io/scanopy/scanopy/server
-              tag: v0.17.4@sha256:7a44d26134e7698c25d53bda3eb17622d02a87f9296a4dab7584fe522eee3bc5
+              tag: v0.20.9@sha256:468e177b7e02d5c70fe5e3fd4418f89fb4dc6e90e329bb4a94b911880c3238ee
             env:
               TZ: America/Chicago
               SCANOPY_LOG_LEVEL: info
