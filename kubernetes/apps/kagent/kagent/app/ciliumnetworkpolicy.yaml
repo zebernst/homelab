@@ -21,6 +21,10 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
+    # Database replies, for the same reason as the CoreDNS replies below
+    - fromEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: kagent-db
     # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
     # CoreDNS pod on another node and treats them as new ingress, which this
     # policy would drop.
@@ -46,6 +50,11 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
+    # Controller replies, for the same reason as the CoreDNS replies below
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: kagent
+            app.kubernetes.io/component: controller
     # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
     # CoreDNS pod on another node and treats them as new ingress, which this
     # policy would drop.
