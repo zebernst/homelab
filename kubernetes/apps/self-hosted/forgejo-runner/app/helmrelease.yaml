@@ -22,10 +22,12 @@ spec:
           dind:
             image:
               repository: docker.io/library/docker
-              tag: 27.5.1-dind
+              tag: 29.10.2-dind
             env:
               DOCKER_TLS_CERTDIR: ""
             args:
+              # Naming dockerd stops the entrypoint from adding its own 0.0.0.0:2375 listener.
+              - dockerd
               - --host=tcp://127.0.0.1:2375
               - --tls=false
             probes:
@@ -47,7 +49,7 @@ spec:
           runner:
             image:
               repository: code.forgejo.org/forgejo/runner
-              tag: 11.3.1
+              tag: 13.3.0
             dependsOn:
               - dind
             command:
@@ -59,7 +61,7 @@ spec:
                 echo "waiting for dockerd..."
                 until wget -q -O - http://127.0.0.1:2375/_ping 2>/dev/null | grep -q OK; do sleep 1; done
                 INSTANCE="http://forgejo-http.self-hosted.svc.cluster.local:3000"
-                LABELS="ubuntu-latest:docker://code.forgejo.org/oci/node:20-bookworm,docker:docker://code.forgejo.org/oci/node:20-bookworm"
+                LABELS="ubuntu-latest:docker://code.forgejo.org/oci/node:24-trixie,docker:docker://code.forgejo.org/oci/node:24-trixie"
                 cd /data
                 while true; do
                   rm -f .runner
@@ -68,7 +70,9 @@ spec:
                     --token "${RUNNER_REGISTRATION_TOKEN}" \
                     --name "ephemeral-$(hostname)-$(date +%s)" \
                     --labels "${LABELS}"
-                  forgejo-runner one-job --config /config/config.yaml || true
+                  # --wait keeps this registration until a job arrives; without it an idle
+                  # runner exits at once and registers a new one every few seconds.
+                  forgejo-runner one-job --wait --config /config/config.yaml || true
                   sleep 2
                 done
             env:

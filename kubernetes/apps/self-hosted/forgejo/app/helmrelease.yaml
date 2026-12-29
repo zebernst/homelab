@@ -12,6 +12,8 @@ spec:
 
   values:
     image:
+      # The chart defaults to the 15.x LTS line; track the current stable release.
+      tag: 17.0.5
       rootless: true
 
     replicaCount: 1
@@ -169,8 +171,9 @@ spec:
           DISABLE_HTTP_GIT: "false"
           MAX_CREATION_LIMIT: 0
           ALLOW_FORK_WITHOUT_MAXIMUM_LIMIT: "false"
-          signing:
-            DEFAULT_TRUST_MODEL: committer
+
+        repository.signing:
+          DEFAULT_TRUST_MODEL: committer
 
         mailer:
           ENABLED: "true"

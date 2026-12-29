@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/instance: forgejo
   annotations:
     external-dns.alpha.kubernetes.io/hostname: git.internal
-    lbipam.cilium.io/ips: 192.168.20.17, ::ffff:c0a8:1411
+    lbipam.cilium.io/ips: 192.168.20.17
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
