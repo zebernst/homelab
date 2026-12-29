@@ -24,7 +24,7 @@ spec:
           cross-seed:
             image:
               repository: ghcr.io/cross-seed/cross-seed
-              tag: 6.13.7@sha256:a1fed512261fd968c55cb03c51cff9c6620aa76a34b3b591afca95c890aa8225
+              tag: 6.13.11@sha256:d09a4e032a667e2f9d25042dff03c360a6a3b29da7d47c2d94167781e13b670a
             env:
               CROSS_SEED_PORT: &port 80
               TZ: America/Chicago
