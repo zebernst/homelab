@@ -11,15 +11,7 @@ spec:
   policyTypes:
     - Ingress
     - Egress
-  ingress:
-    # Forgejo replies, which Cilium can treat as new ingress when the backend is
-    # on the same node (cilium/cilium#47913). No port accepts connections:
-    # dockerd listens on localhost only.
-    - from:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: forgejo
-              app.kubernetes.io/instance: forgejo
+  ingress: []
   egress:
     - to:
         - namespaceSelector: {}

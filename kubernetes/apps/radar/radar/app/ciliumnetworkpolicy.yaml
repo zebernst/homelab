@@ -36,10 +36,3 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
-    # hubble-relay replies to Radar's Live Traffic connection. Hubble showed
-    # its SYN-ACKs dropped as new ingress (cilium/cilium#47913).
-    # Allowing this beats rbac.portForward, Radar's fallback.
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: kube-system
-            k8s-app: hubble-relay

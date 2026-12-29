@@ -25,11 +25,6 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
-    # Database replies, which Cilium can treat as new ingress when the backend is
-    # on the same node (cilium/cilium#47913)
-    - fromEndpoints:
-        - matchLabels:
-            cnpg.io/cluster: kagent-db
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
@@ -48,8 +43,3 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
-    # Controller replies, for the same reason as the database replies above
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: kagent
-            app.kubernetes.io/component: controller

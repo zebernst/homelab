@@ -24,8 +24,6 @@ dashboards:
   enabled: true
 devices: bond0
 enableIPv4BIGTCP: true
-endpointRoutes:
-  enabled: true
 envoy:
   resources:
     requests:
