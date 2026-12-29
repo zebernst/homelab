@@ -28,7 +28,7 @@ spec:
           sonarr-uhd:
             image:
               repository: ghcr.io/home-operations/sonarr
-              tag: 4.0.18.2978@sha256:2cd77fb3d81909a734d61bb8f71462044cb9d2f187e626a28a05a5c4e4be8fd2
+              tag: 5.0.0.3250@sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf
             env:
               SONARR__APP__INSTANCENAME: Sonarr (UHD)
               SONARR__APP__THEME: dark
