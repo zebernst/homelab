@@ -1,0 +1,24 @@
+---
+# Lets Substrate's credential provider read the Secrets that egress policies name
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k8s-credential-provider-secret-reader
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["claude-subscription"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k8s-credential-provider-secret-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k8s-credential-provider-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: k8s-credential-provider
+    namespace: ate-system

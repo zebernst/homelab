@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/agent_v1alpha3.json
+---
+# Proves that an agent can run on the Claude subscription. It has no tools.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: hello
+spec:
+  harnessRef:
+    name: claude
+  egressPolicyRefs:
+    - name: claude-subscription
+  template:
+    ref:
+      name: hello
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/agenttemplate_v1alpha3.json
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: hello
+spec:
+  modelConfig:
+    name: default-model-config
+  systemPrompt: You are a test agent. Answer in one or two short sentences.

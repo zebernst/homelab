@@ -1,0 +1,50 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: substrate-signing-keys
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled # Job pod templates are immutable
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      serviceAccountName: substrate-signing-keys
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: substrate-signing-keys
+          image: docker.io/alpine/k8s:1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
+          command: ["bash", "/scripts/signing-keys.sh"]
+          env:
+            # Only used to create the keys, so it doesn't need to follow the chart version
+            - name: SUBSTRATE_VERSION
+              value: v1.1.0
+            - name: KUBECTL_ATE_SHA256
+              value: f5b976de5fd81b217776a983a2481fdb3f1de3be1b049e0f8d6c8af4bb40b98b
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: scripts
+          configMap:
+            name: substrate-signing-keys-scripts
+        - name: tmp
+          emptyDir: {}

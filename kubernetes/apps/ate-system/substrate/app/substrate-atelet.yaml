@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/ocirepository_v1.json
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: substrate-atelet
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    # renovate: datasource=docker depName=ghcr.io/kagent-dev/substrate/helm/substrate-atelet
+    tag: 1.1.0
+  url: oci://ghcr.io/kagent-dev/substrate/helm/substrate-atelet
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: substrate-atelet
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: substrate-atelet
+
+  values:
+    preview:
+      - PerTemplateSnapshotLocation
+      - GoldenEgressPolicy
+    atelet:
+      # Every node that runs agent sandboxes needs one. See the worker pool in the kagent release
+      nodeSelector:
+        kubernetes.io/hostname: europa
+    objectStore:
+      backend: s3
+      endpoint: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc.cluster.local
+      region: us-east-1
+      pathStyle: true
+      credentialsSecret: ate-snapshots
+    objectStorePlugin:
+      extraEnv:
+        # The AWS SDK's default checksums aren't something every S3-compatible store accepts
+        - name: AWS_REQUEST_CHECKSUM_CALCULATION
+          value: when_required
+        - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+          value: when_required

@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/ocirepository_v1.json
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: kagent
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    # renovate: datasource=docker depName=ghcr.io/kagent-dev/kagent/helm/kagent
+    tag: 1.1.1
+  url: oci://ghcr.io/kagent-dev/kagent/helm/kagent
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kagent
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: kagent
+
+  values:
+    global:
+      # Agents in another namespace need it listed here
+      watchNamespaces: [kagent]
+    config:
+      database:
+        owner:
+          role: kagent
+        readWrite:
+          role: kagent
+      server:
+        auth:
+          mode: trusted-proxy
+    controller:
+      substrateClientCertificate:
+        enabled: true
+    providers:
+      default: anthropic
+      anthropic:
+        model: sonnet
+        # A placeholder. Agents sign in with the Claude subscription, see ../../harnesses/claude/app/egresspolicy.yaml
+        apiKeySecretRef: claude-subscription
+        apiKeySecretKey: ANTHROPIC_API_KEY
+    substrateWorkerPool:
+      create: true
+      # One agent session runs on a worker at a time. Idle sessions are suspended to Ceph
+      replicas: 2
+      workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0@sha256:fe6bac980af991c432ea1ce65c6cc20a38e518fb96593fc0bde9117f5e0ca1d0
+      template:
+        # gVisor needs user namespaces, which only europa turns on
+        nodeSelector:
+          kubernetes.io/hostname: europa
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            cpu: "2"
+            memory: 3Gi
+    database:
+      postgres:
+        ownerConnectionStringSecretRef:
+          name: kagent-postgres
+        readWriteConnectionStringSecretRef:
+          name: kagent-postgres
+    kagent-tools:
+      enabled: false
+    ui:
+      externalUrl: https://kagent.jptr.zebernst.dev
+      httpRoute:
+        enabled: true
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            name: kagent
+            group: kagent
+            path: /ping
+        parentRefs:
+          - name: tailscale
+            namespace: kube-system
+            sectionName: https-canon
+        hostnames:
+          - kagent.jptr.zebernst.dev
+        rules:
+          - backendRefs:
+              - name: kagent-oauth2-proxy
+                port: 4180
+            # Chat responses stream for as long as the agent works
+            timeouts:
+              request: 0s
+              backendRequest: 0s
+    oauth2-proxy:
+      enabled: true
+      config:
+        existingSecret: kagent-oidc
+      extraArgs:
+        oidc-issuer-url: https://id.zebernst.dev
+        redirect-url: https://kagent.jptr.zebernst.dev/oauth2/callback
+        upstream: http://kagent-ui:8080
+        reverse-proxy: true
+        code-challenge-method: S256
+        # Same claim Grafana and Radar log in with; avoids the email_verified check
+        oidc-email-claim: preferred_username
