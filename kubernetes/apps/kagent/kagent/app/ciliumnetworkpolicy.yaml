@@ -18,6 +18,10 @@ spec:
             app.kubernetes.io/component: ui
         - matchLabels:
             io.kubernetes.pod.namespace: ate-system
+        # The controller calls its own MCP server through its Service
+        - matchLabels:
+            app.kubernetes.io/name: kagent
+            app.kubernetes.io/component: controller
     # kubelet probes
     - fromEntities:
         - host
