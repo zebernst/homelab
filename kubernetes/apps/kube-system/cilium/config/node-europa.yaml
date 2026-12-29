@@ -8,3 +8,8 @@ spec:
       kubernetes.io/hostname: "europa"
   defaults:
     devices: enp12s0
+    # Trial before turning this off everywhere. With netkit, it makes Cilium apply
+    # ingress policy twice to same-node Service replies (cilium/cilium#47913).
+    # Pods keep the old value until they're recreated, so reboot the node after
+    # changing it.
+    enable-endpoint-routes: "false"
