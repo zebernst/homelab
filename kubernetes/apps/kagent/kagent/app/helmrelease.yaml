@@ -30,6 +30,11 @@ spec:
       # Agents in another namespace need it listed here
       watchNamespaces: [kagent]
     config:
+      database:
+        owner:
+          role: kagent
+        readWrite:
+          role: kagent
       server:
         auth:
           mode: trusted-proxy
@@ -40,7 +45,7 @@ spec:
       default: anthropic
       anthropic:
         model: sonnet
-        # A placeholder. Agents sign in with the Claude subscription, see ../agents/egresspolicy.yaml
+        # A placeholder. Agents sign in with the Claude subscription, see ../../claude-harness/app/egresspolicy.yaml
         apiKeySecretRef: claude-subscription
         apiKeySecretKey: ANTHROPIC_API_KEY
     substrateWorkerPool:
@@ -59,6 +64,12 @@ spec:
           limits:
             cpu: "2"
             memory: 3Gi
+    database:
+      postgres:
+        ownerConnectionStringSecretRef:
+          name: kagent-postgres
+        readWriteConnectionStringSecretRef:
+          name: kagent-postgres
     kagent-tools:
       enabled: false
     ui:

@@ -24,26 +24,46 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app substrate-bootstrap
-  namespace: ate-system
+  name: &app substrate-signing-keys
+  namespace: &ns ate-system
 spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  dependsOn:
-    - name: cloudnative-pg-cluster
-      namespace: database
-    - name: onepassword
-      namespace: external-secrets
   interval: 1h
-  path: kubernetes/apps/ate-system/substrate/bootstrap
+  path: kubernetes/apps/ate-system/substrate/signing-keys
   prune: true
   retryInterval: 1m
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
+  targetNamespace: *ns
   timeout: 10m
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app substrate-podcert
+  namespace: &ns ate-system
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: substrate-signing-keys
+      namespace: ate-system
+  interval: 1h
+  path: kubernetes/apps/ate-system/substrate/podcert
+  prune: true
+  retryInterval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: *ns
+  timeout: 5m
   wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -56,12 +76,14 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: substrate-bootstrap
-      namespace: ate-system
     - name: substrate-crds
       namespace: ate-system
     - name: substrate-podcert
-      namespace: podcertificate-controller-system
+      namespace: ate-system
+    - name: kagent-db
+      namespace: kagent
+    - name: onepassword
+      namespace: external-secrets
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h

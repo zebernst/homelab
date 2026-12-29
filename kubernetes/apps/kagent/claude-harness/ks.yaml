@@ -3,17 +3,17 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app substrate-podcert
-  namespace: &ns podcertificate-controller-system
+  name: &app claude-harness
+  namespace: &ns kagent
 spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: substrate-bootstrap
-      namespace: ate-system
+    - name: kagent
+      namespace: kagent
   interval: 1h
-  path: kubernetes/apps/podcertificate-controller-system/substrate-podcert/app
+  path: kubernetes/apps/kagent/claude-harness/app
   prune: true
   retryInterval: 1m
   sourceRef:
@@ -22,4 +22,4 @@ spec:
     namespace: flux-system
   targetNamespace: *ns
   timeout: 5m
-  wait: true
+  wait: false

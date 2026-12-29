@@ -27,7 +27,7 @@ spec:
   dependsOn:
     - name: substrate-atelet
   postRenderers:
-    # Replaced by the Role in kagent/kagent/agents/rbac.yaml
+    # Replaced by the Role in kagent/claude-harness/app/rbac.yaml
     - kustomize:
         patches:
           - target:
@@ -49,6 +49,13 @@ spec:
       enabled: false # Installed by substrate-atelet
     rustfs:
       enabled: false # Snapshots go to Ceph
+    postgres:
+      ownerConnectionStringSecretRef:
+        name: substrate-postgres
+      readWriteConnectionStringSecretRef:
+        name: substrate-postgres
+      ownerRole: substrate
+      readWriteRole: substrate
     objectStorePlugin:
       extraEnv:
         - name: AWS_ENDPOINT_URL

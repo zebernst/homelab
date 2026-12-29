@@ -27,10 +27,8 @@ spec:
             - key: io.kubernetes.pod.namespace
               operator: In
               values:
-                - ate-system
                 - auth
                 - downloads
-                - kagent
                 - self-hosted
       toPorts:
         - ports:

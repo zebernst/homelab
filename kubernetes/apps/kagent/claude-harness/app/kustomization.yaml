@@ -5,5 +5,4 @@ kind: Kustomization
 resources:
   - ./egresspolicy.yaml
   - ./harness.yaml
-  - ./hello.yaml
   - ./rbac.yaml
