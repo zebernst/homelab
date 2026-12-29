@@ -43,8 +43,3 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
-    # CoreDNS replies that Cilium misses in conntrack (see the redspot policy)
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
