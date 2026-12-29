@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app claude-harness
+  name: &app harness-claude
   namespace: &ns kagent
 spec:
   commonMetadata:
@@ -13,7 +13,7 @@ spec:
     - name: kagent
       namespace: kagent
   interval: 1h
-  path: kubernetes/apps/kagent/claude-harness/app
+  path: kubernetes/apps/kagent/harnesses/claude/app
   prune: true
   retryInterval: 1m
   sourceRef:

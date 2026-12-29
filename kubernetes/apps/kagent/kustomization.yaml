@@ -7,7 +7,7 @@ components:
   - ../../components/common
 resources:
   - agents
-  - claude-harness/ks.yaml
+  - harnesses
   - kagent/ks.yaml
 patches:
   # Substrate's network policies admit API clients only from namespaces with this label

@@ -27,7 +27,7 @@ spec:
   dependsOn:
     - name: substrate-atelet
   postRenderers:
-    # Replaced by the Role in kagent/claude-harness/app/rbac.yaml
+    # Replaced by the Role in kagent/harnesses/claude/app/rbac.yaml
     - kustomize:
         patches:
           - target:

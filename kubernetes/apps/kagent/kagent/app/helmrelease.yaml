@@ -45,7 +45,7 @@ spec:
       default: anthropic
       anthropic:
         model: sonnet
-        # A placeholder. Agents sign in with the Claude subscription, see ../../claude-harness/app/egresspolicy.yaml
+        # A placeholder. Agents sign in with the Claude subscription, see ../../harnesses/claude/app/egresspolicy.yaml
         apiKeySecretRef: claude-subscription
         apiKeySecretKey: ANTHROPIC_API_KEY
     substrateWorkerPool:
