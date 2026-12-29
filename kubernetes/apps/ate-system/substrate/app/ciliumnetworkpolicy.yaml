@@ -1,22 +1,9 @@
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 ---
-# Adds to the chart's own NetworkPolicies. Cilium misses conntrack on some
-# replies that come back through a Service and treats them as new ingress, which
-# the chart's default-deny policy drops. Each rule admits replies from a Service
-# that the pods call.
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: substrate-dns-replies
-spec:
-  endpointSelector: {}
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
----
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+# Adds to the chart's own NetworkPolicies. When a Service's backend is on the same
+# node as its client, Cilium can treat the reply as new ingress
+# (cilium/cilium#47913), which the chart's default-deny policy drops. Each rule
+# admits replies from a Service that the pods call.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:

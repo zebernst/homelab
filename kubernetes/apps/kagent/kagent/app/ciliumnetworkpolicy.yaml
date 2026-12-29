@@ -21,17 +21,11 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
-    # Database replies, for the same reason as the CoreDNS replies below
+    # Database replies, which Cilium can treat as new ingress when the backend is
+    # on the same node (cilium/cilium#47913)
     - fromEndpoints:
         - matchLabels:
             cnpg.io/cluster: kagent-db
-    # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
-    # CoreDNS pod on another node and treats them as new ingress, which this
-    # policy would drop.
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
@@ -50,15 +44,8 @@ spec:
     # kubelet probes
     - fromEntities:
         - host
-    # Controller replies, for the same reason as the CoreDNS replies below
+    # Controller replies, for the same reason as the database replies above
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/name: kagent
             app.kubernetes.io/component: controller
-    # CoreDNS replies. Cilium misses conntrack on some DNS replies from a
-    # CoreDNS pod on another node and treats them as new ingress, which this
-    # policy would drop.
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
