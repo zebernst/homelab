@@ -68,7 +68,12 @@ namespaces:
 		cmd.Env = append(os.Environ(),
 			"TUWUNEL_SERVER_NAME="+testServer, "TUWUNEL_DATABASE_PATH="+filepath.Join(dir, "db"),
 			"TUWUNEL_APPSERVICE_DIR="+registrations, "TUWUNEL_ADDRESS=127.0.0.1", "TUWUNEL_PORT="+port,
-			"TUWUNEL_LOG=error", "TUWUNEL_LOGIN_WITH_PASSWORD=false")
+			"TUWUNEL_LOG=error",
+			// The cluster's settings that limit accounts and rooms
+			"TUWUNEL_REGISTRATION__ENABLE=false", "TUWUNEL_AUTHENTICATION__LOGIN__WITH_PASSWORD=false",
+			"TUWUNEL_DIRECTORY__ROOMS__LOCKDOWN=true", "TUWUNEL_DIRECTORY__ROOMS__ALLOW_WITHOUT_AUTH=false",
+			"TUWUNEL_PROFILE__REQUIRE_AUTH=true",
+			`TUWUNEL_FEDERATION__ALLOWED_REMOTE_SERVER_NAMES_EXPERIMENTAL=["^$"]`)
 		if err := cmd.Start(); err != nil {
 			panic(err)
 		}
