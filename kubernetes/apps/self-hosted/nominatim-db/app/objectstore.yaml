@@ -5,7 +5,9 @@ kind: ObjectStore
 metadata:
   name: nominatim-db-backup
 spec:
-  retentionPolicy: 30d
+  # With weekly backups, 1d keeps only the latest copy. The previous one is
+  # removed about a day after a new backup completes.
+  retentionPolicy: 1d
   configuration:
     destinationPath: s3://cluster-db-backup/nominatim-db/
     endpointURL: https://s3.us-west-001.backblazeb2.com

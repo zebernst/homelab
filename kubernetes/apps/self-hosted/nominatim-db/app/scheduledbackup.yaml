@@ -5,7 +5,7 @@ kind: ScheduledBackup
 metadata:
   name: nominatim-db
 spec:
-  schedule: "@daily"
+  schedule: "@weekly" # Sunday 00:00 UTC
   # Set true once via git after cutover to force the first plugin backup, then
   # leave false (or keep true if you prefer an immediate on every reconcile).
   immediate: false
