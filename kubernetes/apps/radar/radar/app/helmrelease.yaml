@@ -11,7 +11,7 @@ spec:
     operation: copy
   ref:
     # renovate: datasource=docker depName=ghcr.io/skyhook-io/charts/radar
-    tag: 1.24.1
+    tag: 1.25.1
   url: oci://ghcr.io/skyhook-io/charts/radar
   verify:
     provider: cosign
