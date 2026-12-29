@@ -26,7 +26,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: backup
-              image: docker.io/itzg/mc-backup:2026.9.3@sha256:3ff6a1e8fa15ca4e4440b118676cf58c611a4079d4da8fe792b04a9a13619f16
+              image: docker.io/itzg/mc-backup:2026.12.4@sha256:afd3af84dc7a9b7095687d2403898837088601f737323bbf10e0864ea3aa12b3
               command: ["/bin/bash", "/scripts/backup.sh"]
               env:
                 - name: SERVER_HOST
