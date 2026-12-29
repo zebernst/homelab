@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./authentication.yaml
   - ./bucketclaim.yaml
+  - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./substrate-atelet.yaml
   - ./substrate.yaml
