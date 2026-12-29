@@ -9,3 +9,12 @@ components:
   - ../../components/common
 resources:
   - radar/ks.yaml
+patches:
+  # Substrate's network policies admit API clients only from namespaces with this label
+  - patch: |-
+      - op: add
+        path: /metadata/labels
+        value:
+          ate.dev/api-access: "true"
+    target:
+      kind: Namespace
