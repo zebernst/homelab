@@ -35,11 +35,11 @@ resource "b2_bucket" "postgres_backup" {
     mode      = "SSE-B2"
   }
 
-  # keep only latest version
+  # keep only latest version, and clear uploads left behind by failed backups
   lifecycle_rules {
     file_name_prefix = ""
     days_from_hiding_to_deleting                           = 1
-    days_from_starting_to_canceling_unfinished_large_files = 0
+    days_from_starting_to_canceling_unfinished_large_files = 7
     days_from_uploading_to_hiding                          = 0
   }
 }
