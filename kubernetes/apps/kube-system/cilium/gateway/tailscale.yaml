@@ -3,6 +3,11 @@ kind: CiliumGatewayClassConfig
 metadata:
   name: tailscale-gateway-config
 spec:
+  # Apps such as kagent speak gRPC-Web themselves. Translating it to gRPC loses
+  # the trailers when the next hop is HTTP/1.1.
+  httpOptions:
+    grpcWebTranslation:
+      enabled: false
   service:
     type: LoadBalancer
     loadBalancerClass: tailscale
