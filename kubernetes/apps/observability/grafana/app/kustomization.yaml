@@ -15,5 +15,13 @@ configMapGenerator:
         grafana_folder: "Logs"
       labels:
         grafana_dashboard: "true"
+  - name: grafana-agents-dashboard
+    files:
+      - agents.json=resources/agents.json
+    options:
+      annotations:
+        grafana_folder: "Agents"
+      labels:
+        grafana_dashboard: "true"
 generatorOptions:
   disableNameSuffixHash: true

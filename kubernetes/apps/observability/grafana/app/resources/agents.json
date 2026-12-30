@@ -1,0 +1,662 @@
+{
+  "title": "Agents",
+  "uid": "agents",
+  "description": "What the agents in kagent do, how long it takes and what it costs. From traces, which don't hold what was said.",
+  "tags": [
+    "agents",
+    "kagent"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "version": 1,
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "agent",
+        "label": "Agent",
+        "type": "query",
+        "datasource": {
+          "type": "victoriametrics-logs-datasource",
+          "uid": "victoriatraces-logsql"
+        },
+        "definition": "",
+        "includeAll": true,
+        "allValue": "*",
+        "multi": true,
+        "current": {},
+        "options": [],
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "query": {
+          "field": "resource_attr:service.name",
+          "query": "\"span_attr:kagent.invocation.segment\":*",
+          "refId": "VictoriaLogsVariableQueryEditor-VariableQuery",
+          "type": "fieldValue"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Turns",
+      "type": "stat",
+      "description": "Messages and answers that an agent worked on. A turn that waits for an approval or an answer counts again when it goes on.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:kagent.invocation.segment\":* \"resource_attr:service.name\":in($${agent:doublequote}) | stats count() turns",
+          "queryType": "stats"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Claude Haiku cost, at most",
+      "type": "stat",
+      "description": "From the token counts and the prices of December 2026, for prompts under 100,000 tokens. New input counts at the price for writing it to the 1-hour cache, so the real cost is a little lower.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:gen_ai.operation.name\":in(generate_content, chat, compact_events) \"resource_attr:service.name\":in($${agent:doublequote}) \"span_attr:gen_ai.request.model\":~\"haiku-5-5\" | stats sum(\"span_attr:gen_ai.usage.input_tokens\") i, sum(\"span_attr:gen_ai.usage.cache_read.input_tokens\") c, sum(\"span_attr:gen_ai.usage.output_tokens\") o | math ((i - c) * 0.2 + c * 0.01 + o * 0.5) / 1000000 as usd | fields usd",
+          "queryType": "stats"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Input read from the cache",
+      "type": "stat",
+      "description": "Input from the cache costs a tenth.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:gen_ai.operation.name\":in(generate_content, chat, compact_events) \"resource_attr:service.name\":in($${agent:doublequote}) | stats sum(\"span_attr:gen_ai.usage.input_tokens\") i, sum(\"span_attr:gen_ai.usage.cache_read.input_tokens\") c | math c / i as share | fields share",
+          "queryType": "stats"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Failed model calls",
+      "type": "stat",
+      "description": "",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:gen_ai.operation.name\":in(generate_content, chat, compact_events) \"resource_attr:service.name\":in($${agent:doublequote}) status_code:2 | stats count() failed",
+          "queryType": "stats"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Tokens",
+      "type": "timeseries",
+      "description": "Input that is new, input from the cache, and output.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:gen_ai.operation.name\":in(generate_content, chat, compact_events) \"resource_attr:service.name\":in($${agent:doublequote}) | stats sum(\"span_attr:gen_ai.usage.input_tokens\") i, sum(\"span_attr:gen_ai.usage.cache_read.input_tokens\") cached, sum(\"span_attr:gen_ai.usage.output_tokens\") output | math i - cached as new | fields _time, new, cached, output",
+          "queryType": "statsRange",
+          "legendFormat": "{{__name__}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Input tokens per model call",
+      "type": "timeseries",
+      "description": "How long the conversation is. It drops when kagent summarizes the older part.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "spanNulls": true,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:gen_ai.operation.name\":in(generate_content, chat, compact_events) \"resource_attr:service.name\":in($${agent:doublequote}) | stats max(\"span_attr:gen_ai.usage.input_tokens\") largest, avg(\"span_attr:gen_ai.usage.input_tokens\") average",
+          "queryType": "statsRange",
+          "legendFormat": "{{__name__}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "How long a turn takes",
+      "type": "timeseries",
+      "description": "The middle value, and the value that 95% of turns stay under.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ns",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "spanNulls": true,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:kagent.invocation.segment\":* \"resource_attr:service.name\":in($${agent:doublequote}) | stats quantile(0.5, duration) typical, quantile(0.95, duration) slow",
+          "queryType": "statsRange",
+          "legendFormat": "{{__name__}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Tool calls",
+      "type": "timeseries",
+      "description": "A call that stops for an approval counts too.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:gen_ai.operation.name\":execute_tool \"resource_attr:service.name\":in($${agent:doublequote}) | stats by (name) count() calls",
+          "queryType": "statsRange",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Latest turns",
+      "type": "table",
+      "description": "Click a trace ID to see every step of that turn.",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "victoriatraces-logsql"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {}
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the trace",
+                    "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22:%7B%22datasource%22:%22victoriatraces%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22query%22:%22$${__value.raw}%22%7D%5D,%22range%22:%7B%22from%22:%22now-1h%22,%22to%22:%22now%22%7D%7D%7D"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "duration"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ns"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victoriatraces-logsql"
+          },
+          "editorMode": "code",
+          "refId": "A",
+          "expr": "\"span_attr:kagent.invocation.segment\":* \"resource_attr:service.name\":in($${agent:doublequote}) | sort by (_time desc) | limit 50 | fields _time, \"resource_attr:service.name\", \"span_attr:a2a.task.state\", duration, trace_id | rename \"resource_attr:service.name\" as agent, \"span_attr:a2a.task.state\" as state",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "labels",
+            "format": "json",
+            "replace": false,
+            "keepTime": true
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "duration",
+                "destinationType": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "labels": true,
+              "Line": true,
+              "id": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
