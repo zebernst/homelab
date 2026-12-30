@@ -30,9 +30,10 @@ spec:
               TUWUNEL_HTTP__LISTEN__ADDRESS: 0.0.0.0
               TUWUNEL_HTTP__LISTEN__PORT: &port 8008
               TUWUNEL_HTTP__MAX_REQUEST_SIZE: 50 MiB
-              # Delegation: IDs are @user:zebernst.dev, the server is matrix.zebernst.dev
-              TUWUNEL_WELL_KNOWN__CLIENT: https://matrix.zebernst.dev
-              TUWUNEL_WELL_KNOWN__SERVER: matrix.zebernst.dev:443
+              # Delegation: IDs are @user:zebernst.dev, the server is matrix.jptr.zebernst.dev.
+              # Anyone can read these, but the server only answers on the tailnet.
+              TUWUNEL_WELL_KNOWN__CLIENT: https://matrix.jptr.zebernst.dev
+              TUWUNEL_WELL_KNOWN__SERVER: matrix.jptr.zebernst.dev:443
               # Federated but private: the room directory is hidden from the internet
               # and other servers, and only admins can publish to it
               # https://matrix.org/blog/2019/11/09/avoiding-unwelcome-visitors-on-private-matrix-servers/
@@ -117,18 +118,16 @@ spec:
             group: "{{ .Release.Namespace }}"
             path: /_tuwunel/server_version
         hostnames:
-          - matrix.zebernst.dev
+          - matrix.jptr.zebernst.dev
         parentRefs:
-          - name: lan
+          - name: tailscale
             namespace: kube-system
-            sectionName: https
-          - name: external
-            namespace: kube-system
-            sectionName: https
+            sectionName: https-canon
         rules:
           - backendRefs:
               - name: *app
                 port: *port
+      # Public, so apps can find the server from an @user:zebernst.dev ID
       well-known:
         annotations:
           gatus.home-operations.com/endpoint: |
