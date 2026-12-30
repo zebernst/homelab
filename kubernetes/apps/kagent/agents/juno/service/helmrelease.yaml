@@ -26,7 +26,7 @@ spec:
           juno:
             image:
               repository: ghcr.io/zebernst/juno
-              tag: 0.5.0@sha256:8b3ceb7f24a817bdedb70a30aab2290fa077ead3b9a41ce416975abe89b11aa4
+              tag: 0.6.0@sha256:74b87a26fdb748c7b5a188c3db15cdb1d881ec1f188ee2e0aae9f5ed13a45bc9
             env:
               JUNO_DATABASE_URL_FILE: /var/run/secrets/juno/database-url
               JUNO_KAGENT_AGENT: kagent/juno
