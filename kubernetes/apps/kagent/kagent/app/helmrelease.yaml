@@ -40,7 +40,7 @@ spec:
   values:
     global:
       # Agents in another namespace need it listed here
-      watchNamespaces: [kagent]
+      watchNamespaces: [kagent, juno]
     config:
       database:
         owner:

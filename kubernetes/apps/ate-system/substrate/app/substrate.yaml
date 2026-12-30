@@ -91,3 +91,5 @@ spec:
       namespacePolicies:
         - atespace: kagent
           allowedNamespaces: [kagent]
+        - atespace: juno
+          allowedNamespaces: [juno]

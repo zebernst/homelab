@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/database_v1.json
+---
+# The cluster's bootstrap creates this database. This adds what Juno's own login can't
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: juno
+spec:
+  name: juno
+  owner: juno
+  cluster:
+    name: juno-db
+  ensure: present
+  databaseReclaimPolicy: retain
+  extensions:
+    # Finds memories by meaning
+    - name: vector
+      ensure: present
