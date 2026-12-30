@@ -1,23 +1,23 @@
 ---
-# Lets Substrate's credential provider read the secret that remotemcpserver.yaml names
+# Lets Substrate's credential provider read the secrets that the agents' calls need
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: k8s-credential-provider-juno-web
+  name: k8s-credential-provider-juno
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["juno-exa"]
+    resourceNames: ["juno-exa", "juno-model", "juno-tools"]
     verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: k8s-credential-provider-juno-web
+  name: k8s-credential-provider-juno
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: k8s-credential-provider-juno-web
+  name: k8s-credential-provider-juno
 subjects:
   - kind: ServiceAccount
     name: k8s-credential-provider
