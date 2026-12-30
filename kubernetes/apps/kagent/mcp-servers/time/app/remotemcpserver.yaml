@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/remotemcpserver_v1alpha3.json
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: mcp-time
+spec:
+  description: The current time, and conversions between time zones
+  url: http://mcp-time.kagent.svc.cluster.local:3001/mcp
+  # Agents in another namespace need it listed here
+  allowedNamespaces:
+    from: Selector
+    selector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [kagent, juno]

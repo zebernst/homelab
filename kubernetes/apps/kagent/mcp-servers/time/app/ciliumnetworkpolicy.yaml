@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mcp-time
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-time
+  ingress:
+    - fromEndpoints:
+        # The agents' calls, which leave through Substrate's egress gateway
+        - matchLabels:
+            io.kubernetes.pod.namespace: ate-system
+        # kagent lists the tools
+        - matchLabels:
+            app.kubernetes.io/name: kagent
+            app.kubernetes.io/component: controller
+      toPorts:
+        - ports:
+            - port: "3001"
+              protocol: TCP
+    # kubelet probes
+    - fromEntities:
+        - host
+  # An empty rule allows nothing. The server needs no connections of its own
+  egress:
+    - {}
