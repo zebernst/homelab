@@ -28,7 +28,7 @@ spec:
           baserow:
             image:
               repository: docker.io/baserow/baserow
-              tag: 2.4.1@sha256:2229bc0ad9c8e1c3c44cef3324ff0501639d44a7b6f64026ebaa44f61cfb038e
+              tag: 3.0.3@sha256:764a7571b686934df63104657177a34845d0a248577a9a22887dc3ea65402b3c
             env:
               BASEROW_PUBLIC_URL: "https://{{ .Release.Name }}.jptr.zebernst.dev"
               BASEROW_EXTRA_PUBLIC_URLS: "http://{{ .Release.Name }}.{{ .Release.Namespace }}.svc"
