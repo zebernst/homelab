@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/remotemcpserver_v1alpha3.json
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: exa
+  labels:
+    # Only the web agent may call the tools, so the kagent UI doesn't list them
+    kagent.dev/discovery: disabled
+spec:
+  description: Web search and reading pages, by Exa
+  url: https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa
+  headersFrom:
+    # Substrate's egress gateway adds the key, so it never enters the sandbox
+    - name: x-api-key
+      valueFrom:
+        type: Secret
+        name: exa
+        key: EXA_API_KEY
