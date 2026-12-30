@@ -1,0 +1,12 @@
+[project]
+name = "mcp-server-time-image"
+version = "0.0.0"
+description = "Pins the MCP time server and its dependencies"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  # Keep in step with VERSION in docker-bake.hcl
+  "mcp-server-time==2026.12.25",
+]
+
+[tool.uv]
+package = false
