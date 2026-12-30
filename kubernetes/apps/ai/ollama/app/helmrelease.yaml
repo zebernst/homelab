@@ -24,6 +24,10 @@ spec:
         enabled: true
         type: nvidia
         number: 1
+      models:
+        pull:
+          # Juno's memory search
+          - embeddinggemma:300m
     service:
       type: ClusterIP
       port: 11434
