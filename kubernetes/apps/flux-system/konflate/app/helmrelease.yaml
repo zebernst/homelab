@@ -10,7 +10,7 @@ spec:
     operation: copy
   ref:
     # renovate: datasource=docker depName=ghcr.io/home-operations/charts/konflate
-    tag: 0.4.1
+    tag: 0.7.3
   url: oci://ghcr.io/home-operations/charts/konflate
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
@@ -30,9 +30,13 @@ spec:
       clusterPath: ""
       statusChecks: true
       prComments: true
-      publicUrl: https://konflate.zebernst.dev
+      publicUrl: https://konflate.jptr.zebernst.dev
       verifyImages: true
       maxDiffConcurrency: 2
+      extraEnv:
+        # The registry login, for private charts and images
+        - name: DOCKER_CONFIG
+          value: /etc/konflate-docker
     secret:
       existingSecret: konflate-secret
     httpRoute:
@@ -43,11 +47,22 @@ spec:
           group: flux-system
           path: /readyz
       parentRefs:
-        - name: external
+        - name: tailscale
           namespace: kube-system
-          sectionName: https
+          sectionName: https-canon
       hostnames:
-        - konflate.zebernst.dev
+        - konflate.jptr.zebernst.dev
+    volumes:
+      - name: docker-config
+        secret:
+          secretName: ghcr-pull-secret
+          items:
+            - key: .dockerconfigjson
+              path: config.json
+    volumeMounts:
+      - name: docker-config
+        mountPath: /etc/konflate-docker
+        readOnly: true
     persistence:
       enabled: true
       storageClass: ceph-block
