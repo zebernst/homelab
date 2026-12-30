@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./ciliumnetworkpolicy.yaml
   - ./cluster.yaml
+  - ./database.yaml
   - ./externalsecret.yaml
   - ./objectstore.yaml
   - ./scheduledbackup.yaml
