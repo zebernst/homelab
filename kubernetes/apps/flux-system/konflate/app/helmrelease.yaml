@@ -10,7 +10,7 @@ spec:
     operation: copy
   ref:
     # renovate: datasource=docker depName=ghcr.io/home-operations/charts/konflate
-    tag: 0.4.1
+    tag: 0.7.3
   url: oci://ghcr.io/home-operations/charts/konflate
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
@@ -30,11 +30,15 @@ spec:
       clusterPath: ""
       statusChecks: true
       prComments: true
-      publicUrl: https://konflate.zebernst.dev
+      publicUrl: https://konflate.jptr.zebernst.dev
       verifyImages: true
       maxDiffConcurrency: 2
+      extraEnv:
+        - name: DOCKER_CONFIG
+          value: /etc/konflate/docker
     secret:
       existingSecret: konflate-secret
+    # Only on the tailnet, because the diffs show what's in private charts
     httpRoute:
       enabled: true
       annotations:
@@ -43,11 +47,11 @@ spec:
           group: flux-system
           path: /readyz
       parentRefs:
-        - name: external
+        - name: tailscale
           namespace: kube-system
-          sectionName: https
+          sectionName: https-canon
       hostnames:
-        - konflate.zebernst.dev
+        - konflate.jptr.zebernst.dev
     persistence:
       enabled: true
       storageClass: ceph-block
@@ -63,5 +67,17 @@ spec:
       limits:
         cpu: "2"
         memory: 4Gi
+    # Signs in to ghcr.io, for private charts and images
+    volumes:
+      - name: docker-config
+        secret:
+          secretName: ghcr-pull-secret
+          items:
+            - key: .dockerconfigjson
+              path: config.json
+    volumeMounts:
+      - name: docker-config
+        mountPath: /etc/konflate/docker
+        readOnly: true
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
