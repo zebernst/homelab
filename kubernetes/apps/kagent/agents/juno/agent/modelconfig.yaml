@@ -12,3 +12,5 @@ spec:
   apiKeySecretKey: ANTHROPIC_API_KEY
   anthropic:
     promptCaching: true
+    # Replies in a chat often come more than 5 minutes apart
+    cacheTTL: 1h
