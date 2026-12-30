@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 ---
-# Juno makes all connections itself, so only its metrics are reachable
+# Only the metrics and the agent's tools are reachable
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -17,6 +17,14 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
+              protocol: TCP
+    # The agent's calls, which leave through Substrate's egress gateway
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ate-system
+      toPorts:
+        - ports:
+            - port: "8081"
               protocol: TCP
     # kubelet probes
     - fromEntities:

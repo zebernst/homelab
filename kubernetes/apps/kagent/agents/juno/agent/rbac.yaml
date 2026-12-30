@@ -1,5 +1,5 @@
 ---
-# Lets Substrate's credential provider read the key that modelconfig.yaml names
+# Lets Substrate's credential provider read the secrets that modelconfig.yaml and remotemcpserver.yaml name
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -7,7 +7,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["juno-model"]
+    resourceNames: ["juno-model", "juno-tools"]
     verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
