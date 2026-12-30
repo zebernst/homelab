@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+---
+# Juno's core, agents and prompts. Source and settings: https://github.com/zebernst/juno
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: juno
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: juno
+
+  values:
+    matrix:
+      homeserverUrl: http://tuwunel.self-hosted.svc.cluster.local:8008
+      userId: "@juno:zebernst.dev"
+
+    embeddings:
+      url: http://ollama.ai.svc.cluster.local:11434
+
+    defaultPodOptions:
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      priorityClassName: internal-only
+
+    persistence:
+      data:
+        storageClass: ceph-block

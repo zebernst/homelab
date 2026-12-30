@@ -3,36 +3,6 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app agent-juno
-  namespace: &ns kagent
-spec:
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *app
-  dependsOn:
-    - name: harness-kagent
-      namespace: kagent
-    - name: juno-web
-      namespace: kagent
-    - name: onepassword
-      namespace: external-secrets
-  # Removing this leaves its objects running, so that Juno's own Helm chart can take them over
-  deletionPolicy: Orphan
-  interval: 1h
-  path: kubernetes/apps/kagent/agents/juno/agent
-  prune: true
-  retryInterval: 1m
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: *ns
-  timeout: 5m
-  wait: false
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
   name: &app juno-db
   namespace: &ns kagent
 spec:
@@ -86,7 +56,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: agent-juno
+    - name: harness-kagent
       namespace: kagent
     - name: juno-db
       namespace: kagent
@@ -97,7 +67,7 @@ spec:
     - name: tuwunel
       namespace: self-hosted
   interval: 1h
-  path: kubernetes/apps/kagent/agents/juno/service
+  path: kubernetes/apps/kagent/agents/juno/app
   prune: true
   retryInterval: 1m
   sourceRef:
@@ -107,36 +77,3 @@ spec:
   targetNamespace: *ns
   timeout: 5m
   wait: false
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: &app juno-web
-  namespace: &ns kagent
-spec:
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *app
-  dependsOn:
-    - name: kagent
-      namespace: kagent
-    - name: onepassword
-      namespace: external-secrets
-  healthCheckExprs:
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
-      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
-  # Removing this leaves its objects running, so that Juno's own Helm chart can take them over
-  deletionPolicy: Orphan
-  interval: 1h
-  path: kubernetes/apps/kagent/agents/juno/web
-  prune: true
-  retryInterval: 1m
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: *ns
-  timeout: 5m
-  wait: true
