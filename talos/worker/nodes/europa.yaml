@@ -25,6 +25,8 @@ name: extra
 discovery:
   volumeSelector:
     match: disk.serial == "S7KGNU0XC10841D" && volume.partition_index == 1u
+mount:
+  secure: false # Image builds run programs from their cache on this disk
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
