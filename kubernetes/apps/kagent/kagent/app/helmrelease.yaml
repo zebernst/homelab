@@ -137,3 +137,5 @@ spec:
         code-challenge-method: S256
         # Same claim Grafana and Radar log in with; avoids the email_verified check
         oidc-email-claim: preferred_username
+        # Pocket ID's tokens last an hour, and the controller refuses expired ones
+        cookie-refresh: 30m
