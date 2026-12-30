@@ -24,6 +24,18 @@ spec:
   chartRef:
     kind: OCIRepository
     name: kagent
+  postRenderers:
+    # kagent can't list the tools of its own API, because every caller has to
+    # sign in. Agents that use the server still find its tools when they run.
+    - kustomize:
+        patches:
+          - target:
+              kind: RemoteMCPServer
+              name: kagent-api
+            patch: |
+              - op: add
+                path: /metadata/labels/kagent.dev~1discovery
+                value: disabled
 
   values:
     global:
