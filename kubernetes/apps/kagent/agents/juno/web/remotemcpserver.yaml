@@ -3,7 +3,7 @@
 apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer
 metadata:
-  name: exa
+  name: juno-exa
   labels:
     # Only the web agent may call the tools, so the kagent UI doesn't list them
     kagent.dev/discovery: disabled
@@ -15,5 +15,5 @@ spec:
     - name: x-api-key
       valueFrom:
         type: Secret
-        name: exa
+        name: juno-exa
         key: EXA_API_KEY
