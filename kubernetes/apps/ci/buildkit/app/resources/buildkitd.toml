@@ -1,5 +1,15 @@
 # https://docs.docker.com/build/buildkit/toml-configuration/
 [worker.oci]
   gc = true
-  # Less than the volume's size. The oldest cache goes first
-  maxUsedSpace = "50GB"
+
+  # The files that a build sends. They only save sending them again
+  [[worker.oci.gcpolicy]]
+    filters = ["type==source.local"]
+    keepDuration = "48h"
+    maxUsedSpace = "512MB"
+
+  # Everything else, less than the volume's size. What was unused the longest goes
+  # first. The default policy would cut cache mounts to 512 MB after two days
+  [[worker.oci.gcpolicy]]
+    all = true
+    maxUsedSpace = "50GB"
