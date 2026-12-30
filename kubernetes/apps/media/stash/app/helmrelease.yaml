@@ -53,7 +53,7 @@ spec:
           chrome:
             image:
               repository: chromedp/headless-shell
-              tag: 152.0.7939.3
+              tag: 162.0.8222.0
             args:
               - --enable-unsafe-swiftshader
             probes:
