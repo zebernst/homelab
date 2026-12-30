@@ -53,7 +53,17 @@ spec:
           # Lets services in the cluster sign in with a ServiceAccount token
           serviceAccount:
             authority: kubernetes
+      # Traces only have names, times and token counts. What is said stays out
+      telemetry:
+        traces:
+          endpoint: http://victoria-traces-server.observability.svc.cluster.local:10428/insert/opentelemetry/v1/traces
+          protocol: http/protobuf
       runtimeDefaults:
+        telemetry:
+          traces:
+            endpoint: http://victoria-traces-server.observability.svc.cluster.local:10428/insert/opentelemetry/v1/traces
+            protocol: http/protobuf
+          captureContent: false
         # Agents on kagent's own loop get no built-in shell or files
         builtinTools:
           disableBash: true

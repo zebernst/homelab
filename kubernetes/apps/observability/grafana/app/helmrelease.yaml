@@ -145,6 +145,18 @@ spec:
                     editorMode: code
                     queryType: instant
                     expr: '{namespace="$${namespace}"}'
+          # Search and open single traces
+          - name: VictoriaTraces
+            type: jaeger
+            uid: victoriatraces
+            access: proxy
+            url: http://victoria-traces-server.observability.svc.cluster.local:10428/select/jaeger
+          # The same store, for totals and averages. It speaks the query language of VictoriaLogs
+          - name: VictoriaTraces (LogsQL)
+            type: victoriametrics-logs-datasource
+            uid: victoriatraces-logsql
+            access: proxy
+            url: http://victoria-traces-server.observability.svc.cluster.local:10428
           - name: VictoriaLogs
             type: victoriametrics-logs-datasource
             uid: victorialogs
