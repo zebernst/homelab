@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/harness_v1alpha3.json
+---
+# kagent's own agent loop. An agent can only use a Harness in its own namespace, so
+# this is a copy of kagent/harnesses/kagent. It runs on the same workers.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: kagent
+spec:
+  kagent:
+    # Summarizes the older part of a long conversation, so messages stay cheap
+    compaction:
+      tokenThreshold: 40000
+      eventRetentionSize: 20
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+      namespace: kagent
+    snapshotPolicy:
+      location: s3://ate-snapshots/juno/

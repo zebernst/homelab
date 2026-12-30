@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 ---
+# The database from before Juno got her own namespace. The new one in apps/juno started as a
+# copy of it. It stays until the new one is checked.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -45,35 +47,3 @@ spec:
     substitute:
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
       POSTGRESQL_VERSION: 18.4-standard-trixie
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: &app juno
-  namespace: &ns kagent
-spec:
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *app
-  dependsOn:
-    - name: harness-kagent
-      namespace: kagent
-    - name: juno-db
-      namespace: kagent
-    - name: onepassword
-      namespace: external-secrets
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
-    - name: tuwunel
-      namespace: self-hosted
-  interval: 1h
-  path: kubernetes/apps/kagent/agents/juno/app
-  prune: true
-  retryInterval: 1m
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: *ns
-  timeout: 5m
-  wait: false
