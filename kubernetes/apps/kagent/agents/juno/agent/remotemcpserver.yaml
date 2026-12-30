@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/remotemcpserver_v1alpha3.json
+---
+# The tools that Juno's own service (../service) gives to the agent
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: juno
+  labels:
+    # Only the agent may call the tools, so the kagent UI doesn't list them
+    kagent.dev/discovery: disabled
+spec:
+  description: Juno's memory
+  url: http://juno.kagent.svc.cluster.local:8081/mcp
+  headersFrom:
+    # Substrate's egress gateway adds the token, so it never enters the sandbox
+    - name: Authorization
+      valueFrom:
+        type: Secret
+        name: juno-tools
+        key: authorization

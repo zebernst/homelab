@@ -26,9 +26,10 @@ spec:
           juno:
             image:
               repository: ghcr.io/zebernst/juno
-              tag: 0.6.0@sha256:74b87a26fdb748c7b5a188c3db15cdb1d881ec1f188ee2e0aae9f5ed13a45bc9
+              tag: 0.8.0@sha256:a2d10eddabe2e873ae4378cc8821d42f3c5965d268bc057cc854ff62ec805f46
             env:
               JUNO_DATABASE_URL_FILE: /var/run/secrets/juno/database-url
+              JUNO_EMBEDDINGS_URL: http://ollama.ai.svc.cluster.local:11434
               JUNO_KAGENT_AGENT: kagent/juno
               JUNO_KAGENT_TOKEN_FILE: /var/run/secrets/kagent/token
               JUNO_KAGENT_URL: http://kagent-controller.kagent.svc.cluster.local:8083
@@ -41,6 +42,7 @@ spec:
                     key: owner-id
               JUNO_MATRIX_STORE_KEY_FILE: /var/run/secrets/juno/store-key
               JUNO_MATRIX_USER_ID: "@juno:zebernst.dev"
+              JUNO_TOOLS_TOKEN_FILE: /var/run/secrets/juno/tools-token
             probes:
               liveness:
                 enabled: true
@@ -100,6 +102,8 @@ spec:
         ports:
           http:
             port: *port
+          tools:
+            port: 8081
 
     serviceMonitor:
       juno:
