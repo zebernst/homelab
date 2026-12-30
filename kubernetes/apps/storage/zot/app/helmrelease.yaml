@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zot
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: zot
+
+  values:
+    fullnameOverride: zot
+    image:
+      repository: ghcr.io/project-zot/zot
+      # renovate: datasource=docker depName=ghcr.io/project-zot/zot
+      tag: v2.1.24
+    service:
+      type: ClusterIP
+      port: 5000
+      annotations:
+        gatus.home-operations.com/enabled: "true"
+        gatus.home-operations.com/endpoint: |
+          name: zot
+          group: storage
+          url: http://zot.storage.svc.cluster.local:5000/readyz
+          conditions:
+            - "[STATUS] == 200"
+    persistence: true
+    pvc:
+      create: true
+      storage: 32Gi
+      storageClassName: ceph-block
+    mountConfig: true
+    configFiles:
+      config.json: |-
+        {
+          "distSpecVersion": "1.1.1",
+          "storage": {
+            "rootDirectory": "/var/lib/registry",
+            "dedupe": true,
+            "gc": true,
+            "gcDelay": "1h",
+            "gcInterval": "24h"
+          },
+          "http": {
+            "address": "0.0.0.0",
+            "port": "5000",
+            "auth": {
+              "failDelay": 5,
+              "bearer": {
+                "realm": "http://zot.storage.svc.cluster.local:5000/zot/auth/token",
+                "service": "zot.storage.svc.cluster.local",
+                "oidc": [
+                  {
+                    "issuer": "https://k8s.internal:6443",
+                    "audiences": ["zot"],
+                    "certificateAuthorityFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+                    "claimMapping": {
+                      "validations": [
+                        {
+                          "expression": "claims.sub.startsWith('system:serviceaccount:')",
+                          "message": "only Kubernetes service accounts may authenticate"
+                        }
+                      ],
+                      "username": "claims.sub",
+                      "groups": "['namespace:' + claims['kubernetes.io']['namespace']]"
+                    }
+                  }
+                ]
+              }
+            },
+            "accessControl": {
+              "repositories": {
+                "**": {
+                  "policies": [
+                    {
+                      "users": ["system:serviceaccount:ci:homelab-runner-gha-rs-kube-mode"],
+                      "actions": ["read", "create", "update", "delete"]
+                    },
+                    {
+                      "groups": ["namespace:fission"],
+                      "actions": ["read"]
+                    }
+                  ],
+                  "defaultPolicy": []
+                }
+              }
+            }
+          },
+          "log": { "level": "info" }
+        }
+    mountSecret: false
+    extraVolumes:
+      - name: tmp
+        emptyDir: {}
+    extraVolumeMounts:
+      - name: tmp
+        mountPath: /tmp
+    test:
+      enabled: false
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 1Gi
+    podAnnotations:
+      reloader.stakater.com/auto: "true"
