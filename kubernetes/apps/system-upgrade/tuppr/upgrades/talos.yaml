@@ -3,6 +3,9 @@ apiVersion: tuppr.home-operations.com/v1alpha1
 kind: TalosUpgrade
 metadata:
   name: talos
+  annotations:
+    # Paused while the nodes are re-imaged for Secure Boot. Remove once all four are done.
+    tuppr.home-operations.com/suspend: "true"
 spec:
   talos:
     # renovate: datasource=custom.talos-factory depName=siderolabs/talos

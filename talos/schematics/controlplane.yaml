@@ -8,6 +8,8 @@ customization:
     - security=apparmor       # Limits what containers can do. Replaces SELinux
     - talos.auditd.disabled=1 # Less security, faster puter
     - workqueue.power_efficient=1 # Leave idle cores asleep, less heat
+  secureboot:
+    includeWellKnownCertificates: true # Add-in card firmware is signed by Microsoft
   systemExtensions:
     officialExtensions:
       - siderolabs/i915

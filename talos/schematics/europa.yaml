@@ -6,6 +6,8 @@ customization:
     - iommu=pt                # PCI Passthrough
     - security=apparmor       # Limits what containers can do. Replaces SELinux
     - talos.auditd.disabled=1 # Less security, faster puter
+  secureboot:
+    includeWellKnownCertificates: true # Add-in card firmware is signed by Microsoft
   systemExtensions:
     officialExtensions:
       - siderolabs/amd-ucode
