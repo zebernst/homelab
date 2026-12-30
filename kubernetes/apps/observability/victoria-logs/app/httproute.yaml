@@ -28,6 +28,9 @@ metadata:
     gatus.home-operations.com/endpoint: |
       name: victoria-logs-jptr
       group: observability
+      conditions:
+        # vmauth asks for a login
+        - "[STATUS] == 401"
 spec:
   hostnames:
     - victoria-logs.jptr.zebernst.dev
@@ -37,5 +40,5 @@ spec:
       sectionName: https-canon
   rules:
     - backendRefs:
-        - name: victoria-logs-server
-          port: 9428
+        - name: vmauth
+          port: 8427
