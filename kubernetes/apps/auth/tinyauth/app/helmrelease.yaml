@@ -27,6 +27,7 @@ spec:
               TINYAUTH_LABELPROVIDER: none
               TINYAUTH_APPS_ID_PATH_ALLOW: ".*"
               TINYAUTH_APPS_AUTH_PATH_ALLOW: "^/api/auth"
+              TINYAUTH_AUTH_TRUSTEDPROXIES: "10.244.0.0/16"
             envFrom:
               - secretRef:
                   name: tinyauth-secret
