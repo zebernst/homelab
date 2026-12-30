@@ -7,11 +7,7 @@ metadata:
 spec:
   description: The current time, and conversions between time zones
   url: http://mcp-time.kagent.svc.cluster.local:3001/mcp
-  # Agents in another namespace need it listed here
+  # A Selector doesn't work here: the controller only has rights in the namespaces that it watches,
+  # so it can't read the labels of a namespace
   allowedNamespaces:
-    from: Selector
-    selector:
-      matchExpressions:
-        - key: kubernetes.io/metadata.name
-          operator: In
-          values: [kagent, juno]
+    from: All
