@@ -60,6 +60,8 @@ spec:
       namespace: juno
     - name: kagent
       namespace: kagent
+    - name: mcp-time
+      namespace: kagent
     - name: onepassword
       namespace: external-secrets
     - name: rook-ceph-cluster

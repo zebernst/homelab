@@ -19,6 +19,11 @@ spec:
     embeddings:
       url: http://ollama.ai.svc.cluster.local:11434
 
+    mcp:
+      time:
+        name: mcp-time
+        namespace: kagent
+
     defaultPodOptions:
       imagePullSecrets:
         - name: ghcr-pull-secret
