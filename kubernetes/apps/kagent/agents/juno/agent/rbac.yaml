@@ -1,0 +1,24 @@
+---
+# Lets Substrate's credential provider read the key that modelconfig.yaml names
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k8s-credential-provider-juno
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["juno-model"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k8s-credential-provider-juno
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k8s-credential-provider-juno
+subjects:
+  - kind: ServiceAccount
+    name: k8s-credential-provider
+    namespace: ate-system

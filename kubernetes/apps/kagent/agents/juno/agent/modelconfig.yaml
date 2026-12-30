@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/modelconfig_v1alpha3.json
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: juno
+spec:
+  provider: Anthropic
+  model: claude-haiku-5-5
+  # Substrate's egress gateway adds the key, so it never enters the sandbox
+  apiKeySecret: juno-model
+  apiKeySecretKey: ANTHROPIC_API_KEY
+  anthropic:
+    promptCaching: true

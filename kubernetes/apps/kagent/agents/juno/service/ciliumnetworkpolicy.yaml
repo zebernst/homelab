@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+# Juno makes all connections itself, so only its metrics are reachable
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: juno
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: juno
+  ingress:
+    # vmagent scrapes
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # kubelet probes
+    - fromEntities:
+        - host

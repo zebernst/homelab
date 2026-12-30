@@ -2,6 +2,7 @@
 ---
 # oauth2-proxy checks the login, so browsers reach the UI and the controller only
 # through it. Agents reach the controller through Substrate's gateways.
+# Juno's service signs in with its ServiceAccount.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -22,6 +23,8 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: kagent
             app.kubernetes.io/component: controller
+        - matchLabels:
+            app.kubernetes.io/name: juno
     # kubelet probes
     - fromEntities:
         - host

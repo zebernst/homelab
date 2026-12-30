@@ -43,6 +43,20 @@ spec:
             users:
               - regex: '@.*:zebernst\.dev'
                 exclusive: false
+        # Juno's account. No url: Juno syncs like any other client
+        juno.yaml: |
+          id: juno
+          url: null
+          as_token: "{{ .JUNO_MATRIX_APPSERVICE_TOKEN }}"
+          hs_token: "{{ .JUNO_MATRIX_HOMESERVER_TOKEN }}"
+          sender_localpart: juno-sender
+          rate_limited: false
+          namespaces:
+            users:
+              - regex: '^@juno:zebernst\.dev$'
+                exclusive: true
   dataFrom:
     - extract:
         key: mautrix-meta
+    - extract:
+        key: juno
