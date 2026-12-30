@@ -10,6 +10,12 @@ spec:
   chartRef:
     kind: OCIRepository
     name: juno
+  upgrade:
+    # Juno's database is updated at startup, and an older version refuses to start on it. So the
+    # new version stays after a failed upgrade, instead of the cluster-wide rollback
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 1m
 
   values:
     matrix:
