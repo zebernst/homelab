@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+---
+# Connects Juno to Matrix. Source and settings: https://github.com/zebernst/juno
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app juno
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+
+  values:
+    controllers:
+      juno:
+        # Only one copy may run, because of the encryption keys on the volume
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        serviceAccount:
+          identifier: *app
+        containers:
+          juno:
+            image:
+              repository: ghcr.io/zebernst/juno
+              tag: 0.3.0@sha256:2f69aba7eefb35eb110b09a0e70bf2f1ed3de411edeaa748c77ca18c73b1df23
+            env:
+              JUNO_DATABASE_URL_FILE: /var/run/secrets/juno/database-url
+              JUNO_KAGENT_AGENT: kagent/juno
+              JUNO_KAGENT_TOKEN_FILE: /var/run/secrets/kagent/token
+              JUNO_KAGENT_URL: http://kagent-controller.kagent.svc.cluster.local:8083
+              JUNO_MATRIX_APPSERVICE_TOKEN_FILE: /var/run/secrets/juno/appservice-token
+              JUNO_MATRIX_HOMESERVER_URL: http://tuwunel.self-hosted.svc.cluster.local:8008
+              JUNO_MATRIX_OWNER_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: juno-secret
+                    key: owner-id
+              JUNO_MATRIX_STORE_KEY_FILE: /var/run/secrets/juno/store-key
+              JUNO_MATRIX_USER_ID: "@juno:zebernst.dev"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: &port 8080
+                  periodSeconds: 30
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+                  periodSeconds: 30
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: *port
+                  periodSeconds: 5
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      priorityClassName: internal-only
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    serviceAccount:
+      juno: {}
+
+    service:
+      juno:
+        controller: *app
+        ports:
+          http:
+            port: *port
+
+    serviceMonitor:
+      juno:
+        serviceName: *app
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 10s
+
+    persistence:
+      # Not backed up on purpose: going back to old encryption keys breaks the room.
+      # Without the volume, Juno signs in as a new device and keeps the conversation
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOncePod
+        size: 1Gi
+        storageClass: ceph-block
+        retain: true
+        globalMounts:
+          - path: /data
+      secrets:
+        type: secret
+        name: juno-secret
+        globalMounts:
+          - path: /var/run/secrets/juno
+            readOnly: true
+      # Signs Juno in to kagent
+      kagent-token:
+        type: custom
+        volumeSpec:
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: kagent-invocation
+                  expirationSeconds: 3600
+                  path: token
+        globalMounts:
+          - path: /var/run/secrets/kagent
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
