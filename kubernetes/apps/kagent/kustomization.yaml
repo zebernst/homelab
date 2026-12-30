@@ -9,6 +9,7 @@ resources:
   - agents
   - harnesses
   - kagent/ks.yaml
+  - mcp-servers
 patches:
   # Substrate's network policies admit API clients only from namespaces with this label
   - patch: |-
