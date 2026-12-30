@@ -102,7 +102,7 @@ spec:
         ports:
           http:
             port: *port
-          tools:
+          mcp:
             port: 8081
 
     serviceMonitor:
