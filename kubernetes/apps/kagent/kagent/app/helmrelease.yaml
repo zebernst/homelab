@@ -54,9 +54,8 @@ spec:
           serviceAccount:
             authority: kubernetes
       runtimeDefaults:
-        # Agents on kagent's own loop get no built-in shell, files or questions
+        # Agents on kagent's own loop get no built-in shell or files
         builtinTools:
-          disableAskUser: true
           disableBash: true
           disableFileSearch: true
     controller:
