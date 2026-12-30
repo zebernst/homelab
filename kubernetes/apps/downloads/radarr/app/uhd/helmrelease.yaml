@@ -28,7 +28,7 @@ spec:
           radarr-uhd:
             image:
               repository: ghcr.io/home-operations/radarr
-              tag: 6.4.0.10523@sha256:c82ca292d70ac798bc993421fa7467b0c760238db646a1abc7789115d4359d5c
+              tag: 7.2.0.11156@sha256:fdb20f9fc00c36a098ba237c1d21e296e1234c8754ce07d828be164d19040b45
             env:
               RADARR__APP__INSTANCENAME: Radarr (UHD)
               RADARR__APP__THEME: dark
