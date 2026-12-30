@@ -1,0 +1,65 @@
+---
+# A CA only for BuildKit: whoever holds a client certificate from it may build
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: buildkit-selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: buildkit-ca
+spec:
+  commonName: buildkit-ca
+  isCA: true
+  duration: 87600h # 10 years
+  issuerRef:
+    name: buildkit-selfsigned
+    kind: Issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: buildkit-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: buildkit
+spec:
+  ca:
+    secretName: buildkit-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: buildkit-server
+spec:
+  commonName: buildkit
+  dnsNames:
+    - buildkit.ci.svc.cluster.local
+  duration: 8760h # 1 year. BuildKit restarts when it's renewed
+  issuerRef:
+    name: buildkit
+    kind: Issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: buildkit-server-tls
+  usages: ["digital signature", "server auth"]
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: buildkit-client
+spec:
+  commonName: buildkit-client
+  issuerRef:
+    name: buildkit
+    kind: Issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: buildkit-client-tls
+  usages: ["digital signature", "client auth"]

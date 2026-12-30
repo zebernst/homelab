@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+# The policies next to the runner controller cover the whole namespace. These two
+# add the way from the runners to BuildKit.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: buildkit
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: buildkit
+  ingress:
+    - fromEndpoints:
+        - matchExpressions:
+            - key: runner
+              operator: In
+              values: ["homelab-runner", "juno-runner"]
+      toPorts:
+        - ports:
+            - port: "1234"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: runners-to-buildkit
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: runner
+        operator: In
+        values: ["homelab-runner", "juno-runner"]
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: buildkit
+      toPorts:
+        - ports:
+            - port: "1234"
+              protocol: TCP

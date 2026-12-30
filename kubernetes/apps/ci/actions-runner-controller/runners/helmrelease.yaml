@@ -59,6 +59,16 @@ spec:
                 memory: 256Mi
               limits:
                 memory: 4Gi
+            volumeMounts:
+              - name: buildkit-tls
+                mountPath: /etc/buildkit/tls
+                readOnly: true
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
+        volumes:
+          # Client certificate for BuildKit
+          - name: buildkit-tls
+            secret:
+              secretName: buildkit-client-tls
+              defaultMode: 0440

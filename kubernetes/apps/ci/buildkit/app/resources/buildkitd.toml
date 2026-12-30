@@ -1,0 +1,5 @@
+# https://docs.docker.com/build/buildkit/toml-configuration/
+[worker.oci]
+  gc = true
+  # Less than the volume's size. The oldest cache goes first
+  maxUsedSpace = "50GB"

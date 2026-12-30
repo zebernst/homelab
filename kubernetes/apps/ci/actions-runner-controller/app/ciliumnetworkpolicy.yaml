@@ -29,3 +29,15 @@ spec:
             - 172.16.0.0/12
             - 192.168.0.0/16
             - 169.254.0.0/16
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+# No pod in this namespace accepts connections, so jobs can't reach each other.
+# BuildKit's own policy lets the runners in.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: actions-runner-ingress
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}

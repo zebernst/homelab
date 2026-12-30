@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+---
+# Builds images for both runners and keeps the layers for the next build. Workflows
+# reach it with docker/setup-buildx-action and its `remote` driver.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app buildkit
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+
+  values:
+    controllers:
+      buildkit:
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          buildkit:
+            image:
+              repository: docker.io/moby/buildkit
+              tag: v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585
+            args:
+              - --addr=unix:///run/user/1000/buildkit/buildkitd.sock
+              - --addr=tcp://0.0.0.0:1234
+              - --tlscacert=/etc/buildkit/tls/ca.crt
+              - --tlscert=/etc/buildkit/tls/tls.crt
+              - --tlskey=/etc/buildkit/tls/tls.key
+              # Kubernetes masks parts of /proc, so a build step can't get its own
+              - --oci-worker-no-process-sandbox
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["buildctl", "debug", "workers"]
+                  initialDelaySeconds: 5
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+              readiness: *probe
+            # From the official rootless example:
+            # https://github.com/moby/buildkit/blob/master/examples/kubernetes/deployment+service.rootless.yaml
+            securityContext:
+              appArmorProfile: { type: Unconfined }
+              seccompProfile: { type: Unconfined }
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                cpu: "8"
+                memory: 16Gi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      # The node where user namespaces are on, which rootless mode needs
+      nodeSelector:
+        kubernetes.io/hostname: europa
+      priorityClassName: background
+      securityContext:
+        runAsNonRoot: true
+        # Fixed in the image
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+
+    service:
+      buildkit:
+        controller: *app
+        ports:
+          grpc:
+            port: 1234
+
+    persistence:
+      cache:
+        existingClaim: buildkit-cache
+        globalMounts:
+          - path: /home/user/.local/share/buildkit
+      config:
+        type: configMap
+        name: buildkit-config
+        globalMounts:
+          - path: /home/user/.config/buildkit/buildkitd.toml
+            subPath: buildkitd.toml
+            readOnly: true
+      tls:
+        type: secret
+        name: buildkit-server-tls
+        defaultMode: 0440
+        globalMounts:
+          - path: /etc/buildkit/tls
+            readOnly: true

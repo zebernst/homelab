@@ -34,6 +34,8 @@ spec:
   dependsOn:
     - name: actions-runner-controller
       namespace: *ns
+    - name: buildkit # its client certificate
+      namespace: *ns
     - name: onepassword
       namespace: external-secrets
     - name: rook-ceph-cluster
