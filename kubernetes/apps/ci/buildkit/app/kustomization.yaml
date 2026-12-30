@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - certificates.yaml
+  - ciliumnetworkpolicy.yaml
+  - helmrelease.yaml
+  - pvc.yaml
+configMapGenerator:
+  - name: buildkit-config
+    files:
+      - buildkitd.toml=resources/buildkitd.toml
+generatorOptions:
+  disableNameSuffixHash: true

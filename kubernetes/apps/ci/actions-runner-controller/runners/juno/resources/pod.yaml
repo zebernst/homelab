@@ -1,0 +1,15 @@
+# Added to the pod of every job that names a `container:`
+# https://github.com/actions/runner-container-hooks/blob/main/examples/extension.yaml
+spec:
+  automountServiceAccountToken: false
+  priorityClassName: background
+  containers:
+    # The job's own container. Service containers keep their defaults
+    - name: $job
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          cpu: "8"
+          memory: 12Gi

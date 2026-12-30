@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  # Release name is the scale set name: workflows target it with `runs-on: juno-runner`
+  name: &name juno-runner
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: gha-runner-scale-set
+    namespace: flux-system
+
+  values:
+    githubConfigUrl: https://github.com/zebernst/juno
+    githubConfigSecret: homelab-runner-secret # the same GitHub App
+    minRunners: 0
+    maxRunners: 4
+    containerMode:
+      type: kubernetes
+      kubernetesModeWorkVolumeClaim:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: ceph-block
+        resources:
+          requests:
+            storage: 30Gi
+    controllerServiceAccount:
+      name: actions-runner-controller
+      namespace: ci
+    template:
+      metadata:
+        labels:
+          runner: *name
+      spec:
+        priorityClassName: background
+        # Europa has no control plane work to slow down
+        affinity:
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values: ["europa"]
+        tolerations:
+          - key: nvidia.com/gpu
+            operator: Exists
+        containers:
+          - name: runner
+            image: ghcr.io/actions/actions-runner:2.338.2@sha256:6d0b2d80d80f143f77dcb676e50920100bbb547e39e883454d57f45ab8c31300
+            command:
+              - /home/runner/run.sh
+            env:
+              - name: ACTIONS_RUNNER_CONTAINER_HOOK_TEMPLATE
+                value: /etc/job-template/pod.yaml
+              # Let jobs without a `container:` run directly in the runner pod
+              - name: ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER
+                value: "false"
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 4Gi
+            volumeMounts:
+              - name: buildkit-tls
+                mountPath: /etc/buildkit/tls
+                readOnly: true
+              - name: job-template
+                mountPath: /etc/job-template
+                readOnly: true
+        securityContext:
+          fsGroup: 1001
+          fsGroupChangePolicy: OnRootMismatch
+        volumes:
+          # Client certificate for BuildKit
+          - name: buildkit-tls
+            secret:
+              secretName: buildkit-client-tls
+              defaultMode: 0440
+          - name: job-template
+            configMap:
+              name: juno-runner-job-template
