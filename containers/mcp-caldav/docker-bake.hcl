@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   // Our own code: raise this with every change to the server
-  default = "0.1.0"
+  default = "0.2.0"
 }
 
 group "default" {

@@ -104,7 +104,10 @@ ALL = [
     "Tue 02-02T18:00",
     "Tue 02-09T18:00",
 ]
-SECOND, THIRD, FOURTH = "2027-01-12T18:00", "2027-01-19T18:00", "2027-01-26T18:00"
+FIRST, SECOND, THIRD, FOURTH = (
+    {"current_title": "Gym", "current_start": f"2027-01-{day}T18:00"}
+    for day in ("05", "12", "19", "26")
+)
 
 
 @pytest.mark.parametrize(("token", "status"), [("test", 200), ("wrong", 401)])
@@ -131,22 +134,22 @@ def test_creates_one_event_for_a_series(home, gym):
 
 
 def test_moves_one_date(home, gym):
-    call("change_event", **gym, occurrence=SECOND, start="2027-01-13T17:00")
+    call("change_event", **gym, **SECOND, start="2027-01-13T17:00")
     assert dates() == [ALL[0], "Wed 01-13T17:00", *ALL[2:]]
     moved = events()[1]
     assert moved["end"][5:16] == "01-13T18:00"
-    assert moved["occurrence"][:16] == SECOND
     # and again, now that it has its own entry
-    call("change_event", **gym, occurrence=SECOND, start="2027-01-14T17:00", title="Gym late")
+    moved = {"current_title": "Gym", "current_start": moved["start"]}
+    call("change_event", **gym, **moved, start="2027-01-14T17:00", title="Gym late")
     assert dates()[1] == "Thu 01-14T17:00"
     assert [e["title"] for e in events()] == ["Gym", "Gym late", *["Gym"] * 4]
     assert len(home.get_events()) == 1
 
 
 def test_moves_later_dates(home, gym):
-    call("change_event", **gym, occurrence=SECOND, start="2027-01-13T18:00")
-    call("delete_event", **gym, occurrence="2027-02-02T18:00")
-    new = call("change_event", **gym, occurrence=THIRD, which="later", start="2027-01-20T19:30")
+    call("change_event", **gym, **SECOND, start="2027-01-13T18:00")
+    call("delete_event", **gym, current_title="Gym", current_start="2027-02-02T18:00")
+    new = call("change_event", **gym, **THIRD, which="later", start="2027-01-20T19:30")
     assert dates() == [
         "Tue 01-05T18:00",
         "Wed 01-13T18:00",
@@ -157,21 +160,22 @@ def test_moves_later_dates(home, gym):
     assert new["id"] != gym["id"]
     assert new["repeats"] == "FREQ=WEEKLY;COUNT=4;BYDAY=WE"
     assert {tuple(e["alerts"]) for e in events()} == {(30,)}
-    call("delete_event", calendar=gym["calendar"], id=new["id"], which="all")
+    new_date = {"current_title": "Gym", "current_start": new["next_dates"][0]}
+    call("delete_event", calendar=gym["calendar"], id=new["id"], **new_date, which="all")
     assert dates() == ["Tue 01-05T18:00", "Wed 01-13T18:00"]
 
 
 def test_later_keeps_a_changed_date_after_it(home, gym):
-    call("change_event", **gym, occurrence=FOURTH, start="2027-01-27T12:00")
-    call("change_event", **gym, occurrence=SECOND, which="later", title="Swimming")
+    call("change_event", **gym, **FOURTH, start="2027-01-27T12:00")
+    call("change_event", **gym, **SECOND, which="later", title="Swimming")
     assert dates() == [*ALL[:3], "Wed 01-27T12:00", *ALL[4:]]
     assert [e["title"] for e in events()] == ["Gym", *["Swimming"] * 5]
 
 
 def test_moves_the_whole_series(home, gym):
-    call("change_event", **gym, occurrence=SECOND, start="2027-01-13T18:00")
-    call("delete_event", **gym, occurrence=THIRD)
-    call("change_event", **gym, occurrence=FOURTH, which="all", start="2027-01-26T19:00")
+    call("change_event", **gym, **SECOND, start="2027-01-13T18:00")
+    call("delete_event", **gym, **THIRD)
+    call("change_event", **gym, **FOURTH, which="all", start="2027-01-26T19:00")
     # The skipped date stays skipped, and the moved one stays where it was
     assert dates() == [
         "Tue 01-05T19:00",
@@ -184,23 +188,30 @@ def test_moves_the_whole_series(home, gym):
 
 
 def test_later_from_the_first_date_is_the_whole_series(home, gym):
-    call("change_event", **gym, occurrence="2027-01-05T18:00", which="later", alerts=[10, 60])
+    call("change_event", **gym, **FIRST, which="later", alerts=[10, 60])
     assert len(home.get_events()) == 1
     assert {tuple(e["alerts"]) for e in events()} == {(10, 60)}
 
 
 def test_deletes_dates(home, gym):
-    call("delete_event", **gym, occurrence=SECOND)
+    call("delete_event", **gym, **SECOND)
     assert dates() == [ALL[0], *ALL[2:]]
-    call("delete_event", **gym, occurrence=FOURTH, which="later")
+    call("delete_event", **gym, **FOURTH, which="later")
     assert dates() == [ALL[0], ALL[2]]
-    call("delete_event", **gym, which="all")
+    call("delete_event", **gym, **FIRST, which="all")
     assert home.get_events() == []
 
 
+def test_deletes_nothing_under_a_wrong_name(home, gym):
+    for wrong in ({"current_title": "Dentist"}, {"current_start": "2027-01-13T18:00"}):
+        with pytest.raises(ToolError, match="no date with"):
+            call("delete_event", **gym, **(FIRST | wrong), which="all")
+    assert dates() == ALL
+
+
 def test_deleting_the_last_date_removes_the_event(home, gym):
-    call("delete_event", **gym, occurrence=SECOND, which="later")
-    call("delete_event", **gym, occurrence="2027-01-05T18:00")
+    call("delete_event", **gym, **SECOND, which="later")
+    call("delete_event", **gym, **FIRST)
     assert home.get_events() == []
 
 
@@ -217,7 +228,8 @@ def test_keeps_the_time_when_the_clocks_change(home):
         "change_event",
         calendar=key(home),
         id=made["id"],
-        occurrence="2027-03-08T09:00",
+        current_title="Call",
+        current_start="2027-03-08T09:00",
         which="later",
         start="2027-03-08T10:00",
     )
@@ -242,14 +254,14 @@ def test_all_day_and_monthly(home):
         repeat="FREQ=MONTHLY;BYDAY=2SA",
     )
     assert dates() == ["Sat 01-09", "Sat 02-13", "Sat 03-13"]
-    event = {"calendar": key(home), "id": made["id"], "occurrence": "2027-02-13"}
+    event = {"calendar": key(home), "id": made["id"], "current_title": "Maintenance day"}
+    before, after = {"current_start": "2027-02-13"}, {"current_start": "2027-02-14"}
     with pytest.raises(ToolError, match="Give the new `repeat`"):
-        call("change_event", **event, which="later", start="2027-02-14")
-    call("change_event", **event, start="2027-02-14")
+        call("change_event", **event, **before, which="later", start="2027-02-14")
+    call("change_event", **event, **before, start="2027-02-14")
     assert dates() == ["Sat 01-09", "Sun 02-14", "Sat 03-13"]
-    call(
-        "change_event", **event, which="later", start="2027-02-14", repeat="FREQ=MONTHLY;BYDAY=2SU"
-    )
+    repeat = "FREQ=MONTHLY;BYDAY=2SU"
+    call("change_event", **event, **after, which="later", start="2027-02-14", repeat=repeat)
     assert dates() == ["Sat 01-09", "Sun 02-14", "Sun 03-14"]
 
 
@@ -262,12 +274,14 @@ def test_changes_a_single_event(home):
         end="2027-01-07T10:00",
         location="Clinic",
     )
-    event = {"calendar": key(home), "id": made["id"]}
-    call("change_event", **event, start="2027-01-08T11:00", location="", notes="Bring the card")
+    event = {"calendar": key(home), "id": made["id"], "current_title": "Dentist"}
+    before, after = {"current_start": "2027-01-07T09:00"}, {"current_start": "2027-01-08T11:00"}
+    change = {"start": "2027-01-08T11:00", "location": "", "notes": "Bring the card"}
+    call("change_event", **event, **before, **change)
     (found,) = events(text="card")
     assert (found["start"][:16], found["end"][:16]) == ("2027-01-08T11:00", "2027-01-08T12:00")
-    assert "location" not in found and "occurrence" not in found
-    call("change_event", **event, repeat="FREQ=YEARLY")
+    assert "location" not in found
+    call("change_event", **event, **after, repeat="FREQ=YEARLY")
     assert events("2028-01-01", "2028-01-31")[0]["title"] == "Dentist"
 
 
@@ -282,12 +296,12 @@ def test_finds_free_time(home, gym):
 @pytest.mark.parametrize(
     ("change", "problem"),
     [
-        ({"start": "2027-01-12T19:00"}, "name the date"),
-        ({"occurrence": "2027-01-13T18:00", "title": "x"}, "no such date"),
-        ({"occurrence": SECOND, "end": "2027-01-12T17:00"}, "ends before"),
-        ({"occurrence": SECOND, "repeat": "FREQ=DAILY"}, "own repeat"),
-        ({"occurrence": SECOND, "which": "all", "repeat": "FREQ=SOMETIMES"}, "repeat"),
-        ({"occurrence": SECOND, "start": "tomorrow"}, "isn't a day"),
+        ({**SECOND, "current_start": "2027-01-13T18:00", "title": "x"}, "no date with"),
+        ({**SECOND, "current_title": "Swimming", "title": "x"}, "no date with"),
+        ({**SECOND, "end": "2027-01-12T17:00"}, "ends before"),
+        ({**SECOND, "repeat": "FREQ=DAILY"}, "own repeat"),
+        ({**SECOND, "which": "all", "repeat": "FREQ=SOMETIMES"}, "repeat"),
+        ({**SECOND, "start": "tomorrow"}, "isn't a day"),
     ],
 )
 def test_refuses(home, gym, change, problem):
@@ -304,9 +318,10 @@ def test_leaves_events_with_guests_alone(home):
         "ATTENDEE:mailto:b@example.com\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
     )
     assert events()[0]["has_guests"]
+    meeting = {"current_title": "Meeting", "current_start": "2027-01-07T09:00"}
     for tool, more in (("change_event", {"title": "x"}), ("delete_event", {})):
         with pytest.raises(ToolError, match="has guests"):
-            call(tool, calendar=key(home), id="meeting", **more)
+            call(tool, calendar=key(home), id="meeting", **meeting, **more)
 
 
 def test_doesnt_overwrite_a_change_from_elsewhere(home, gym, monkeypatch):
@@ -321,5 +336,5 @@ def test_doesnt_overwrite_a_change_from_elsewhere(home, gym, monkeypatch):
 
     monkeypatch.setattr(series, "change", change_elsewhere_first)
     with pytest.raises(ToolError, match="changed elsewhere"):
-        call("change_event", **gym, occurrence=SECOND, title="Mine")
+        call("change_event", **gym, **SECOND, title="Mine")
     assert events()[0]["title"] == "From the phone"
