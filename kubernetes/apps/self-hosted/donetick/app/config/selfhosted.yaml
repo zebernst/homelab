@@ -1,14 +1,26 @@
 # Settings that differ from Donetick's defaults, plus those that have none.
-# The secret comes from the environment (DT_JWT_SECRET).
+# The secrets come from the environment (DT_JWT_SECRET, DT_OAUTH2_CLIENT_ID, DT_OAUTH2_CLIENT_SECRET).
 name: selfhosted
 is_done_tick_dot_com: false
-is_user_creation_disabled: false
+# The first sign-in through Pocket ID still creates an account
+is_user_creation_disabled: true
 database:
   type: sqlite
   migration: true
 jwt:
   session_time: 168h
   max_refresh: 1440h
+oauth2:
+  name: Pocket ID
+  # Listed so that the environment variables are read
+  client_id: ""
+  client_secret: ""
+  auth_url: https://id.zebernst.dev/authorize
+  token_url: https://id.zebernst.dev/api/oidc/token
+  user_info_url: https://id.zebernst.dev/api/oidc/userinfo
+  redirect_url: https://donetick.jptr.zebernst.dev/auth/oauth2
+  scopes: [openid, profile, email]
+  pkce: true
 server:
   port: 2021
   read_timeout: 10s
