@@ -1,0 +1,21 @@
+[project]
+name = "mcp-caldav"
+version = "0.0.0"
+description = "MCP server for the calendars of one CalDAV account"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "caldav>=3.7.0,<4",
+  "fastmcp-slim[server]>=4.2.12,<5",
+  "icalendar>=7.3.3,<8",
+  "recurring-ical-events>=3.10.3,<4",
+]
+
+[dependency-groups]
+dev = ["fastmcp-slim[client]>=4.2.12,<5", "pytest>=9", "pytest-xdist>=3.8", "radicale>=3.9.4"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "-n 4"

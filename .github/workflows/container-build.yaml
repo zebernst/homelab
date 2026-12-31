@@ -71,6 +71,15 @@ jobs:
         with:
           token: "${{ steps.app-token.outputs.token }}"
 
+      - name: Set up uv
+        if: hashFiles(format('containers/{0}/tests/**', matrix.container)) != ''
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Test
+        if: hashFiles(format('containers/{0}/tests/**', matrix.container)) != ''
+        working-directory: containers/${{ matrix.container }}
+        run: uv run --frozen pytest
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
