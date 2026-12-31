@@ -7,7 +7,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["juno-donetick", "juno-exa", "juno-model", "juno-tools"]
+    resourceNames: ["juno-calendar", "juno-donetick", "juno-exa", "juno-model", "juno-tools"]
     verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

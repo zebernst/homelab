@@ -29,6 +29,15 @@ spec:
       time:
         name: mcp-time
         namespace: kagent
+      calendar:
+        name: calendar
+        tools:
+          # Changing and deleting events comes later, together with a card that asks first
+          juno:
+            - list_calendars
+            - find_events
+            - find_free_time
+            - create_event
       donetick:
         name: donetick
         tools:
