@@ -21,7 +21,7 @@ spec:
             image:
               # Built from containers/mcp-caldav
               repository: ghcr.io/zebernst/mcp-caldav
-              tag: 0.1.0@sha256:3f0a8615a005290aaa73a56a92a93a99b1fa35b53484f67fd1773dcaac91a89f
+              tag: 0.2.0@sha256:97f5aec388b08bf12b6170892dd5266e3e149eb2a4047aa0ccf665a9b8167f12
             env:
               # The slash at the end matters
               CALDAV_URL: https://caldav.fastmail.com/dav/
