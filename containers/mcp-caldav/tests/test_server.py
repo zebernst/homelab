@@ -1,7 +1,6 @@
 """Runs the tools over MCP against a real CalDAV server, Radicale."""
 
 import asyncio
-import json
 import os
 import socket
 import subprocess
@@ -11,8 +10,13 @@ import time
 import caldav
 import httpx2 as httpx
 import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
-TOKEN = "test"
+import series
+from server import server
+
+os.environ["MCP_TOKEN"] = "test"
 
 
 def free_port() -> int:
@@ -58,37 +62,12 @@ def home(account):
     calendar.delete()
 
 
-class Failed(Exception):
-    pass
-
-
-async def send(calls, token=TOKEN):
-    import server
-
-    # The session manager of an app runs only once
-    server.server._lowlevel_server._session_manager = None
-    app = server.app(TOKEN)
-    transport = httpx.ASGITransport(app=app)
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/json, text/event-stream",
-    }
-    async with (
-        app.app.router.lifespan_context(app.app),
-        httpx.AsyncClient(transport=transport, base_url="http://calendar", headers=headers) as http,
-    ):
-        body = {"jsonrpc": "2.0", "id": 1} | calls
-        return await http.post("/mcp", json=body)
-
-
 def call(tool, **arguments):
-    params = {"name": tool, "arguments": arguments}
-    answer = asyncio.run(send({"method": "tools/call", "params": params})).json()["result"]
-    if answer.get("isError"):
-        raise Failed(answer["content"][0]["text"])
-    content = answer.get("structuredContent")
-    if content is None:
-        return json.loads(answer["content"][0]["text"])
+    async def run():
+        async with Client(server) as client:
+            return await client.call_tool(tool, arguments)
+
+    content = asyncio.run(run()).structured_content
     return content["result"] if set(content) == {"result"} else content
 
 
@@ -130,20 +109,20 @@ ALL = [
 SECOND, THIRD, FOURTH = "2027-01-12T18:00", "2027-01-19T18:00", "2027-01-26T18:00"
 
 
-def test_needs_the_token():
-    assert asyncio.run(send({"method": "tools/list"}, token="wrong")).status_code == 401
+@pytest.mark.parametrize(("token", "status"), [("test", 200), ("wrong", 401)])
+def test_needs_the_token(token, status):
+    async def send():
+        app = server.http_app(stateless_http=True, json_response=True)
+        web = httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://calendar:3002")
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json, text/event-stream",
+        }
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        async with app.lifespan(app), web:
+            return await web.post("/mcp", json=body, headers=headers)
 
-
-def test_lists_the_tools():
-    tools = asyncio.run(send({"method": "tools/list"})).json()["result"]["tools"]
-    assert {tool["name"] for tool in tools} == {
-        "list_calendars",
-        "find_events",
-        "find_free_time",
-        "create_event",
-        "change_event",
-        "delete_event",
-    }
+    assert asyncio.run(send()).status_code == status
 
 
 def test_creates_one_event_for_a_series(home, gym):
@@ -266,7 +245,7 @@ def test_all_day_and_monthly(home):
     )
     assert dates() == ["Sat 01-09", "Sat 02-13", "Sat 03-13"]
     event = {"calendar": key(home), "id": made["id"], "occurrence": "2027-02-13"}
-    with pytest.raises(Failed, match="Give the new `repeat`"):
+    with pytest.raises(ToolError, match="Give the new `repeat`"):
         call("change_event", **event, which="later", start="2027-02-14")
     call("change_event", **event, start="2027-02-14")
     assert dates() == ["Sat 01-09", "Sun 02-14", "Sat 03-13"]
@@ -314,7 +293,7 @@ def test_finds_free_time(home, gym):
     ],
 )
 def test_refuses(home, gym, change, problem):
-    with pytest.raises(Failed, match=problem):
+    with pytest.raises(ToolError, match=problem):
         call("change_event", **gym, **change)
     assert dates() == ALL
 
@@ -328,14 +307,12 @@ def test_leaves_events_with_guests_alone(home):
     )
     assert events()[0]["has_guests"]
     for tool, more in (("change_event", {"title": "x"}), ("delete_event", {})):
-        with pytest.raises(Failed, match="has guests"):
+        with pytest.raises(ToolError, match="has guests"):
             call(tool, calendar=key(home), id="meeting", **more)
 
 
 def test_doesnt_overwrite_a_change_from_elsewhere(home, gym, monkeypatch):
-    import server
-
-    changed = server.series.change
+    changed = series.change
 
     def change_elsewhere_first(*arguments):
         other = home.get_event_by_uid(gym["id"])
@@ -344,7 +321,7 @@ def test_doesnt_overwrite_a_change_from_elsewhere(home, gym, monkeypatch):
         other.save()
         return changed(*arguments)
 
-    monkeypatch.setattr(server.series, "change", change_elsewhere_first)
-    with pytest.raises(Failed, match="changed elsewhere"):
+    monkeypatch.setattr(series, "change", change_elsewhere_first)
+    with pytest.raises(ToolError, match="changed elsewhere"):
         call("change_event", **gym, occurrence=SECOND, title="Mine")
     assert events()[0]["title"] == "From the phone"

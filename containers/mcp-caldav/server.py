@@ -4,22 +4,20 @@ It can't invite people or answer invitations, and it doesn't change events that 
 guests, because the calendar server would email them.
 """
 
-import hmac
-import logging
 import os
 import threading
 from datetime import date, datetime, time, timedelta
 from functools import wraps
+from hmac import compare_digest
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
 import caldav
-import uvicorn
 from caldav.lib import error
+from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
+from fastmcp.server.auth import AccessToken, TokenVerifier
 from icalendar import Calendar, Event
-from mcp.server import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
-from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import Field
 from starlette.responses import PlainTextResponse
 
@@ -30,8 +28,15 @@ ZONE = ZoneInfo(os.environ.get("CALENDAR_TIMEZONE", "America/Chicago"))
 LONGEST_SEARCH = timedelta(days=400)
 MOST_EVENTS = 200
 
-log = logging.getLogger("mcp-caldav")
-server = MCPServer("calendar")
+
+class OneToken(TokenVerifier):
+    async def verify_token(self, token: str) -> AccessToken | None:
+        if compare_digest(token.encode(), os.environ["MCP_TOKEN"].encode()):
+            return AccessToken(token=token, client_id="agent", scopes=[])
+        return None
+
+
+server = FastMCP("calendar", auth=OneToken(), mask_error_details=True)
 # The CalDAV client isn't made for several threads
 lock = threading.Lock()
 _calendars: dict[str, caldav.Calendar] = {}
@@ -67,27 +72,23 @@ Free = Annotated[bool, Field(description="Whether the time still counts as free.
 
 
 def tool(function):
-    """Runs one call at a time, and tells the agent what it can do something about."""
+    """Runs one call at a time, and words the errors that the agent can do something about.
+    FastMCP hides the details of all others."""
 
+    @server.tool
     @wraps(function)
     def run(*args, **kwargs):
         with lock:
             try:
                 return function(*args, **kwargs)
-            except Refused as problem:
-                raise ToolError(str(problem)) from problem
             except error.NotFoundError as problem:
                 raise ToolError("There is no such event. Find it again.") from problem
             except error.ETagMismatchError as problem:
                 raise ToolError("The event just changed elsewhere. Find it again.") from problem
             except error.AuthorizationError as problem:
-                log.warning("the calendar server refused: %s", problem)
                 raise ToolError("The calendar server doesn't allow that.") from problem
-            except Exception as problem:
-                log.exception("a tool failed")
-                raise ToolError("The calendar server can't do that right now.") from problem
 
-    return server.tool()(run)
+    return run
 
 
 def calendars() -> dict[str, caldav.Calendar]:
@@ -420,45 +421,10 @@ def result_of(calendar: str, file: Calendar) -> dict:
     return result | {"next_dates": dates}
 
 
-class CheckToken:
-    """Refuses calls without the token. Only the health check is open."""
-
-    def __init__(self, app, token: str):
-        self.app = app
-        self.expected = f"Bearer {token}".encode()
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["path"] != "/healthz":
-            given = dict(scope["headers"]).get(b"authorization", b"")
-            if not hmac.compare_digest(given, self.expected):
-                await PlainTextResponse("Unauthorized", 401)(scope, receive, send)
-                return
-        await self.app(scope, receive, send)
-
-
 @server.custom_route("/healthz", ["GET"])
 async def healthz(_request):
     return PlainTextResponse("ok")
 
 
-def app(token: str) -> CheckToken:
-    http = server.streamable_http_app(
-        stateless_http=True,
-        json_response=True,
-        # This check protects servers without a login from web pages, and this one has a token
-        transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
-    )
-    return CheckToken(http, token)
-
-
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    for name in ("CALDAV_URL", "CALDAV_USERNAME", "CALDAV_PASSWORD", "MCP_TOKEN"):
-        if not os.environ.get(name):
-            raise SystemExit(f"{name} is missing")
-    uvicorn.run(
-        app(os.environ["MCP_TOKEN"]),
-        host=os.environ.get("HOST", "0.0.0.0"),
-        port=int(os.environ.get("PORT", "3002")),
-        access_log=False,
-    )
+    server.run("http", host="0.0.0.0", port=3002, stateless_http=True, json_response=True)

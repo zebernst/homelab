@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 import recurring_ical_events
 from dateutil.rrule import rrulestr
+from fastmcp.exceptions import ToolError
 from icalendar import Alarm, Calendar, Event, vRecur
 
 WEEKDAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
@@ -24,7 +25,7 @@ TIME_PARTS = ("BYHOUR", "BYMINUTE", "BYSECOND")
 Moment = date | datetime
 
 
-class Refused(Exception):
+class Refused(ToolError):
     """Why a change can't be made, worded for the agent."""
 
 
