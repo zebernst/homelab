@@ -1,5 +1,5 @@
 # Settings that differ from Donetick's defaults, plus those that have none.
-# The secrets come from the environment (DT_JWT_SECRET, DT_PUSHOVER_TOKEN).
+# The secret comes from the environment (DT_JWT_SECRET).
 name: selfhosted
 is_done_tick_dot_com: false
 is_user_creation_disabled: false
