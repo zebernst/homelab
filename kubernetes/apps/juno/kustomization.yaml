@@ -6,5 +6,4 @@ namespace: juno
 components:
   - ../../components/common
 resources:
-  - approval-test/ks.yaml
   - juno/ks.yaml
