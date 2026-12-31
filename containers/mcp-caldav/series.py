@@ -223,7 +223,7 @@ def new_file(start: Moment, end: Moment, details: dict, repeat: str | None, zone
         if not same(first := first_date(event), start):
             raise Refused(f"The start doesn't fit the repeat. The first fitting one is {first}.")
     file = Calendar()
-    file.add("PRODID", "-//zebernst//mcp-caldav//EN")
+    file.add("PRODID", "-//mcp-caldav//mcp-caldav//EN")
     file.add("VERSION", "2.0")
     file.add_component(event)
     touch(file)

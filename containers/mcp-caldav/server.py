@@ -24,7 +24,7 @@ from starlette.responses import PlainTextResponse
 import series
 from series import Refused, Scope
 
-ZONE = ZoneInfo(os.environ.get("CALENDAR_TIMEZONE", "America/Chicago"))
+ZONE = ZoneInfo(os.environ.get("CALENDAR_TIMEZONE", "UTC"))
 LONGEST_SEARCH = timedelta(days=400)
 MOST_EVENTS = 200
 
@@ -228,7 +228,7 @@ def load(calendar: str, event: str) -> tuple[caldav.Calendar, caldav.Event, Cale
     file = item.icalendar_instance
     if series.guests(file):
         raise Refused(
-            "This event has guests, and changing it could email them. Zach has to do that himself."
+            "This event has guests, and changing it could email them. The user has to do that."
         )
     return source, item, file
 
@@ -305,7 +305,7 @@ def find_free_time(
     """Find gaps between events, day by day.
 
     Checks all calendars. All-day events don't block time. They are listed under
-    `all_day_events`. Check them, because one may mean that Zach is away.
+    `all_day_events`. Check them, because one may mean that the user is away.
     """
     first, last = moment(start), moment(end)
     if not series.is_day(first) or not series.is_day(last):

@@ -16,8 +16,6 @@ from fastmcp.exceptions import ToolError
 import series
 from server import server
 
-os.environ["MCP_TOKEN"] = "test"
-
 
 def free_port() -> int:
     with socket.socket() as probe:
