@@ -32,8 +32,9 @@ spec:
       donetick:
         name: donetick
         tools:
-          # Everything but deleting a task for good, which archiving replaces, and Donetick's
-          # "things", which are switches and counters
+          # The model reads every tool here with each request, so these are left out: deleting a
+          # task for good, which archiving replaces, saved filters, which only change what the app
+          # shows, and Donetick's "things", which are switches and counters
           juno:
             - list_chores
             - get_chore
@@ -53,10 +54,6 @@ spec:
             - create_project
             - update_project
             - delete_project
-            - list_filters
-            - create_filter
-            - update_filter
-            - delete_filter
 
     defaultPodOptions:
       imagePullSecrets:
