@@ -270,8 +270,6 @@ def change(
                 raise Refused(f"The start doesn't fit the repeat. The first one is {first}.")
         return finish(file)
 
-    if occurrence is None:
-        raise Refused("This event repeats, so name the date (`occurrence`) that you mean.")
     exception, current = find(file, occurrence)
 
     if which is Scope.this:
@@ -300,8 +298,6 @@ def delete(
     file = deepcopy(file)
     if not repeats(file) or which is Scope.all:
         return None
-    if occurrence is None:
-        raise Refused("This event repeats, so name the date (`occurrence`) that you mean.")
     exception, _ = find(file, occurrence)
     main = main_event(file)
     if which is Scope.this:
