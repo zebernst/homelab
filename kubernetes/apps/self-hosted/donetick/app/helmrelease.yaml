@@ -80,6 +80,23 @@ spec:
           - backendRefs:
               - name: *app
                 port: *port
+      # For Home Assistant, which connects over the home network
+      lan:
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            name: "{{ .Release.Name }}-lan"
+            group: "{{ .Release.Namespace }}"
+            path: /api/v1/health
+        hostnames:
+          - "{{ .Release.Name }}.zebernst.dev"
+        parentRefs:
+          - name: lan
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: *app
+                port: *port
     persistence:
       data:
         existingClaim: *app
