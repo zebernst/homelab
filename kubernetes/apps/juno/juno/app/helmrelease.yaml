@@ -29,6 +29,19 @@ spec:
       time:
         name: mcp-time
         namespace: kagent
+      calendar:
+        name: calendar
+        tools:
+          juno:
+            - list_calendars
+            - find_events
+            - find_free_time
+            - create_event
+        # Each call waits for a yes on a card
+        approval:
+          juno:
+            - change_event
+            - delete_event
       donetick:
         name: donetick
         tools:

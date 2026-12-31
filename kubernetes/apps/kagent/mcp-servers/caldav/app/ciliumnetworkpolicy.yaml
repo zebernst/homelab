@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mcp-caldav
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-caldav
+  ingress:
+    - fromEndpoints:
+        # The agents' calls, which leave through Substrate's egress gateway
+        - matchLabels:
+            io.kubernetes.pod.namespace: ate-system
+        # kagent lists the tools
+        - matchLabels:
+            app.kubernetes.io/name: kagent
+            app.kubernetes.io/component: controller
+      toPorts:
+        - ports:
+            - port: "3002"
+              protocol: TCP
+    # kubelet probes
+    - fromEntities:
+        - host
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: caldav.fastmail.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

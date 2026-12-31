@@ -16,3 +16,19 @@ spec:
         key: authorization
   allowedNamespaces:
     from: Same
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: calendar
+spec:
+  description: Zach's calendars at Fastmail
+  url: http://mcp-caldav.kagent.svc.cluster.local:3002/mcp
+  headersFrom:
+    - name: Authorization
+      valueFrom:
+        type: Secret
+        name: juno-calendar
+        key: authorization
+  allowedNamespaces:
+    from: Same
