@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/remotemcpserver_v1alpha3.json
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: donetick
+spec:
+  description: Zach's tasks, chores and reminders in Donetick
+  url: http://donetick.self-hosted.svc.cluster.local:2021/mcp
+  headersFrom:
+    # Substrate's egress gateway adds the token, so it never enters the sandbox
+    - name: Authorization
+      valueFrom:
+        type: Secret
+        name: juno-donetick
+        key: authorization
+  allowedNamespaces:
+    from: Same
