@@ -16,6 +16,7 @@ resources:
   - glance/ks.yaml
   - hajimari/ks.yaml
   - it-tools/ks.yaml
+  - keeper/ks.yaml
   - mautrix-meta/ks.yaml
   - nocodb/ks.yaml
   - nominatim-db/ks.yaml
