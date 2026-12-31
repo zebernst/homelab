@@ -45,12 +45,10 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # The host in HOMEASSISTANT_URL
+    # Home Assistant
     - toFQDNs:
-        - matchName: homeassistant.internal
+        - matchName: home.zebernst.dev
       toPorts:
         - ports:
             - port: "443"
-              protocol: TCP
-            - port: "8123"
               protocol: TCP

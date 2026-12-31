@@ -29,6 +29,7 @@ spec:
             env: &env
               HA_MCP_CONFIG_DIR: &config /config
               HA_MCP_DISABLE_SETTINGS_UI: "true"
+              HOMEASSISTANT_URL: https://home.zebernst.dev
               HAMCP_HTTP_JSON_RESPONSE: "true"
               MCP_HEALTHZ: "true"
               MCP_HOST: 0.0.0.0
