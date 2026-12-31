@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/api.kagent.dev/remotemcpserver_v1alpha3.json
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: ha-mcp
+spec:
+  description: Looks things up in Home Assistant, without changing anything
+  url: http://ha-mcp.juno.svc.cluster.local:8087/mcp
+  allowedNamespaces:
+    from: Same
