@@ -6,4 +6,5 @@ namespace: juno
 components:
   - ../../components/common
 resources:
+  - ha-mcp/ks.yaml
   - juno/ks.yaml
