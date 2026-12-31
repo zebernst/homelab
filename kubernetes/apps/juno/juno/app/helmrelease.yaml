@@ -29,6 +29,34 @@ spec:
       time:
         name: mcp-time
         namespace: kagent
+      donetick:
+        name: donetick
+        tools:
+          # Everything but deleting a task for good, which archiving replaces, and Donetick's
+          # "things", which are switches and counters
+          juno:
+            - list_chores
+            - get_chore
+            - create_chore
+            - update_chore
+            - complete_chore
+            - skip_chore
+            - archive_chore
+            - unarchive_chore
+            - get_chore_history
+            - list_recent_activity
+            - list_labels
+            - create_label
+            - update_label
+            - delete_label
+            - list_projects
+            - create_project
+            - update_project
+            - delete_project
+            - list_filters
+            - create_filter
+            - update_filter
+            - delete_filter
 
     defaultPodOptions:
       imagePullSecrets:

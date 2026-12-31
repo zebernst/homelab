@@ -35,6 +35,9 @@ server:
     - https://localhost
     - http://localhost
     - capacitor://localhost
+# Lets Juno manage the tasks, at /mcp with an API token
+mcp:
+  enabled: true
 logging:
   level: info
   encoding: json
