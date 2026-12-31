@@ -29,7 +29,7 @@ class Refused(ToolError):
     """Why a change can't be made, worded for the agent."""
 
 
-class Which(StrEnum):
+class Scope(StrEnum):
     this = "this"
     later = "later"
     all = "all"
@@ -246,7 +246,7 @@ def find(file: Calendar, occurrence: Moment) -> tuple[Event | None, Event]:
 
 def change(
     file: Calendar,
-    which: Which,
+    which: Scope,
     occurrence: Moment | None,
     start: Moment | None,
     end: Moment | None,
@@ -274,7 +274,7 @@ def change(
         raise Refused("This event repeats, so name the date (`occurrence`) that you mean.")
     exception, current = find(file, occurrence)
 
-    if which is Which.this:
+    if which is Scope.this:
         if repeat is not None:
             raise Refused("One date can't have its own repeat. Use `later` or `all`.")
         if exception is None:
@@ -285,7 +285,7 @@ def change(
         return finish(file)
 
     main = need_main(file)
-    if which is Which.later and not is_first(main, occurrence):
+    if which is Scope.later and not is_first(main, occurrence):
         file, rest = split(file, occurrence, zone)
         change_series(rest, current, start, end, details, repeat, zone)
         return [*finish(file), *finish(rest)]
@@ -294,17 +294,17 @@ def change(
 
 
 def delete(
-    file: Calendar, which: Which, occurrence: Moment | None, zone: ZoneInfo
+    file: Calendar, which: Scope, occurrence: Moment | None, zone: ZoneInfo
 ) -> Calendar | None:
     """Returns the file to save, or nothing if the whole file has to go."""
     file = deepcopy(file)
-    if not repeats(file) or which is Which.all:
+    if not repeats(file) or which is Scope.all:
         return None
     if occurrence is None:
         raise Refused("This event repeats, so name the date (`occurrence`) that you mean.")
     exception, _ = find(file, occurrence)
     main = main_event(file)
-    if which is Which.this:
+    if which is Scope.this:
         if exception is not None:
             file.subcomponents.remove(exception)
         if main is None:
