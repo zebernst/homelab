@@ -9,6 +9,7 @@ resources:
   - atuin/ks.yaml
   - baserow/ks.yaml
   - dawarich/ks.yaml
+  - donetick/ks.yaml
   - esphome/ks.yaml
   - forgejo/ks.yaml
   - forgejo-runner/ks.yaml
