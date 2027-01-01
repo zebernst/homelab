@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # An MCP server for the calendars of one CalDAV account, built on python-caldav
 FROM python:3.13-slim
-COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /usr/local/bin/uv
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
