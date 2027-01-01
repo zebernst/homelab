@@ -22,7 +22,7 @@ spec:
                 memory: 512Mi
             image:
               repository: ghcr.io/calibrain/shelfmark
-              tag: v1.7.2
+              tag: v1.9.2
 
             env:
               TZ: America/Chicago
