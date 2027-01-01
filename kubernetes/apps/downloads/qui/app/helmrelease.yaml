@@ -20,7 +20,7 @@ spec:
           qui:
             image:
               repository: ghcr.io/autobrr/qui
-              tag: v1.23.0@sha256:b1abd18f1d544cd5c63a3b8d9c8a91d097143e04df416567a8cb52040f380ca8
+              tag: v1.41.0@sha256:4679bc835de2ac5ceb42262aa663e3a2e90deaa1b194f5c509af1d6ab305dab3
             env:
               TZ: America/Chicago
               QUI__HOST: 0.0.0.0
