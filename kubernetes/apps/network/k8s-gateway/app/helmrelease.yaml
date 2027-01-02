@@ -16,6 +16,8 @@ spec:
         namespace: flux-system
 
   values:
+    image:
+      registry: codefloe.com
     resources:
       requests:
         cpu: 10m
